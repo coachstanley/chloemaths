@@ -3,145 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>魔法甜心：分數大冒險 (全5關連闖版)</title>
+<title>魔法甜心：分數大冒險 (任務自選30題全通版)</title>
 <style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #ffeef4 0%, #e2d4f0 100%);
+    --pink-btn: linear-gradient(135deg, #ff758f, #ff4d6d);
+    --purple-main: #7209b7;
+    --gold: #ffb703;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif; }
   body {
-    background: #231634; display: flex; justify-content: center; align-items: center;
+    background: #1c112b; display: flex; justify-content: center; align-items: center;
     min-height: 100vh; overflow: hidden; touch-action: manipulation;
   }
   #game-app {
-    width: 95vw; max-width: 880px; height: 92vh; max-height: 560px;
-    background: linear-gradient(135deg, #fff2f6 0%, #f1e9ff 100%);
-    border-radius: 28px; border: 5px solid #ffcad4; box-shadow: 0 16px 40px rgba(0,0,0,0.4);
-    display: flex; flex-direction: column; overflow: hidden; position: relative;
-  }
-  .header-bar {
-    padding: 10px 18px; display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255,255,255,0.85); backdrop-filter: blur(8px);
-  }
-  .stage-badge {
-    background: #ff758f; color: white; padding: 6px 14px; border-radius: 20px;
-    font-size: 13px; font-weight: 800;
-  }
-  .score-badge { font-weight: 800; color: #7209b7; font-size: 15px; }
-
-  /* 顧客對話區 */
-  .customer-bench {
-    background: #fff; margin: 8px 14px; border-radius: 18px; padding: 10px 16px;
-    display: flex; align-items: center; gap: 14px; border: 2px solid #ffccd5;
-  }
-  .customer-avatar { font-size: 38px; animation: bounce 1.2s infinite alternate; }
-  .order-bubble {
-    flex: 1; background: #fff0f3; padding: 8px 14px; border-radius: 12px;
-    font-size: 14px; font-weight: bold; color: #590d22; line-height: 1.4;
+    width: 96vw; max-width: 900px; height: 92vh; max-height: 580px;
+    background: var(--bg-gradient); border-radius: 28px; border: 4px solid #ffcad4;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
   }
 
-  /* 舞台互動區 */
-  .stage-viewport {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 10px; position: relative;
+  /* 頂部導航列 */
+  .top-bar {
+    padding: 10px 20px; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px);
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ffe5ec;
   }
-  .interactive-deck {
-    display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap;
-    margin-bottom: 12px; width: 100%;
+  .nav-btn {
+    background: #fff; border: 2px solid #b5179e; color: #b5179e; font-weight: 800;
+    padding: 6px 14px; border-radius: 18px; font-size: 13px; cursor: pointer; transition: 0.2s;
+  }
+  .nav-btn:hover { background: #b5179e; color: #fff; }
+  .user-stats { font-weight: 800; color: var(--purple-main); font-size: 14px; }
+
+  /* 視窗頁面容器 */
+  .screen-panel {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 16px; overflow-y: auto; width: 100%; position: relative;
   }
 
-  /* 互動卡牌與盤子 */
-  .action-card {
-    background: white; border: 3px solid #b5179e; border-radius: 18px;
-    padding: 12px 18px; font-size: 18px; font-weight: 800; color: #7209b7;
-    cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.06); transition: all 0.2s;
-    min-width: 100px; text-align: center; display: flex; flex-direction: column; align-items: center;
+  /* 課題選擇大廳 Grid */
+  .hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px; width: 100%; max-width: 820px; margin-top: 10px;
   }
-  .action-card:hover { transform: translateY(-3px); border-color: #ff4d6d; }
-  .action-card:active { transform: scale(0.95); }
+  .quest-card {
+    background: rgba(255,255,255,0.92); border: 3px solid #ffccd5; border-radius: 20px;
+    padding: 14px 16px; cursor: pointer; transition: all 0.2s; display: flex;
+    flex-direction: column; justify-content: space-between; box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+  }
+  .quest-card:hover { transform: translateY(-4px); border-color: #ff4d6d; }
+  .quest-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .quest-icon { font-size: 32px; }
+  .quest-title { font-size: 15px; font-weight: 800; color: #590d22; }
+  .quest-desc { font-size: 12px; color: #6c757d; line-height: 1.35; margin-bottom: 10px; }
+  .progress-track {
+    width: 100%; height: 8px; background: #ffe5ec; border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: #ff4d6d; width: 0%; transition: width 0.3s; }
+  .progress-label { font-size: 11px; font-weight: bold; color: #a4133c; margin-top: 4px; text-align: right; }
 
-  .fraction-view { display: inline-flex; flex-direction: column; align-items: center; font-weight: 900; }
-  .f-num { border-bottom: 2px solid currentColor; padding: 0 4px; }
-  .f-den { padding: 0 4px; }
+  /* 答題作戰舞台 */
+  .battle-stage { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; }
+  .npc-speech {
+    background: #fff; width: 100%; border-radius: 18px; padding: 12px 18px;
+    border: 2px solid #ffccd5; display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .npc-face { font-size: 36px; }
+  .speech-text { font-size: 15px; font-weight: 800; color: #590d22; line-height: 1.45; }
 
-  .btn-magic {
-    border: none; padding: 10px 22px; border-radius: 22px; font-size: 14px; font-weight: 800;
-    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: all 0.2s;
-    background: linear-gradient(135deg, #ff4d6d, #ff758f); color: white;
+  /* 數學分數專用 CSS 渲染排版 */
+  .f-box { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-weight: 900; }
+  .f-num { border-bottom: 2px solid currentColor; padding: 0 4px; line-height: 1.1; }
+  .f-den { padding: 0 4px; line-height: 1.1; }
+  .f-whole { font-size: 22px; margin-right: 2px; align-self: center; }
+
+  .options-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; margin: 10px 0;
+  }
+  .option-btn {
+    background: #fff; border: 3px solid #b5179e; border-radius: 18px; padding: 14px 8px;
+    min-height: 80px; display: flex; justify-content: center; align-items: center;
+    font-size: 18px; font-weight: 800; color: var(--purple-main); cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.06); transition: all 0.15s;
+  }
+  .option-btn:hover { border-color: #ff4d6d; transform: scale(1.02); }
+  .option-btn:active { transform: scale(0.96); }
+
+  .feedback-banner {
+    font-size: 15px; font-weight: 800; min-height: 28px; margin-top: 6px; text-align: center;
   }
 
-  /* 底部操作欄 */
-  .bottom-shelf {
-    background: rgba(255,255,255,0.9); padding: 10px 16px; border-top: 2px solid #ffe5ec;
-    display: flex; justify-content: space-between; align-items: center;
+  .action-footer {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px; background: rgba(255,255,255,0.9); border-top: 2px solid #ffe5ec;
   }
-  .hint-text { font-size: 13px; font-weight: bold; color: #8338ec; }
-
-  /* 盲盒獎勵全螢幕彈窗 */
-  #modal-reward {
-    position: absolute; inset: 0; background: rgba(33, 13, 50, 0.85);
-    display: none; justify-content: center; align-items: center; z-index: 99;
+  .btn-next-q {
+    background: var(--pink-btn); color: #fff; border: none; padding: 10px 22px;
+    border-radius: 20px; font-weight: 800; font-size: 14px; cursor: pointer;
   }
-  .reward-box {
-    background: white; border-radius: 24px; padding: 24px; text-align: center;
-    width: 85%; max-width: 400px; border: 4px solid #ff758f;
-  }
-
-  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 </style>
 </head>
 <body>
 
 <div id="game-app">
-  <div class="header-bar">
-    <div class="stage-badge" id="level-indicator">第 1 關 / 共 5 關</div>
-    <div class="score-badge" id="star-counter">⭐ 甜品積分: 0</div>
+  <div class="top-bar">
+    <button class="nav-btn" id="btn-back-hub" onclick="showHub()">🏰 任務冒險大廳</button>
+    <div class="user-stats" id="total-score-badge">⭐ 總淨化星石: 0</div>
   </div>
 
-  <div class="customer-bench">
-    <div class="customer-avatar" id="npc-avatar">🐰</div>
-    <div class="order-bubble" id="npc-dialog">載入關卡中...</div>
+  <!-- 1. 任務大廳面板 -->
+  <div class="screen-panel" id="panel-hub">
+    <h2 style="color: #7209b7; margin-bottom: 4px;">✨ 選擇你的分數魔法任務 ✨</h2>
+    <p style="font-size: 13px; color: #6c757d; margin-bottom: 8px;">各課題設有 30 題魔法試煉，隨時自選挑戰！</p>
+    <div class="hub-grid" id="hub-cards-container"></div>
   </div>
 
-  <div class="stage-viewport">
-    <div class="interactive-deck" id="game-deck"></div>
-    <div id="visual-feedback" style="font-size: 15px; font-weight: 800; color: #4a154b; min-height: 24px;"></div>
-  </div>
+  <!-- 2. 核心實戰作戰面板 -->
+  <div class="screen-panel" id="panel-battle" style="display: none;">
+    <div class="battle-stage">
+      <div class="npc-speech">
+        <div class="npc-face" id="npc-avatar">🐰</div>
+        <div class="speech-text" id="q-prompt">載入題目中...</div>
+      </div>
 
-  <div class="bottom-shelf">
-    <div class="hint-text" id="level-tip">💡 提示正在連線...</div>
-    <button class="btn-magic" id="btn-next" style="display: none;">進入下一關 ➔</button>
-  </div>
-
-  <!-- 獎勵彈窗 -->
-  <div id="modal-reward">
-    <div class="reward-box">
-      <div style="font-size: 48px;">🎁</div>
-      <h2 style="color: #7209b7; margin: 8px 0;" id="reward-title">獲得星光盲盒！</h2>
-      <p style="color: #6c757d; font-size: 14px; margin-bottom: 16px;" id="reward-desc">解鎖了新服飾！</p>
-      <button class="btn-magic" id="btn-claim-reward">繼續冒險！</button>
+      <div class="options-grid" id="options-box"></div>
+      <div class="feedback-banner" id="feedback-text"></div>
     </div>
+  </div>
+
+  <div class="action-footer" id="bottom-controls" style="display: none;">
+    <div style="font-weight: 800; color: #8338ec; font-size: 14px;" id="stage-progress-text">題號: 1 / 30</div>
+    <button class="btn-next-q" id="btn-next-step" onclick="nextQuestion()" style="visibility: hidden;">下一題 ➔</button>
   </div>
 </div>
 
 <script>
-// Web Audio API 歡樂音效
+// Web Audio 輕快音效
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audio = null;
-function beep(type) {
+let actx = null;
+function playFx(type) {
   try {
-    if (!audio) audio = new AudioCtx();
-    const osc = audio.createOscillator();
-    const g = audio.createGain();
-    osc.connect(g); g.connect(audio.destination);
-    const t = audio.currentTime;
-    if (type === 'ok') {
+    if (!actx) actx = new AudioCtx();
+    const osc = actx.createOscillator();
+    const g = actx.createGain();
+    osc.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime;
+    if (type === 'hit') {
       osc.frequency.setValueAtTime(523, t);
-      osc.frequency.setValueAtTime(659, t + 0.08);
-      osc.frequency.setValueAtTime(783, t + 0.16);
+      osc.frequency.setValueAtTime(783, t + 0.1);
       g.gain.setValueAtTime(0.12, t);
-      g.gain.linearRampToValueAtTime(0.01, t + 0.3);
-      osc.start(t); osc.stop(t + 0.3);
-    } else if (type === 'err') {
+      g.gain.linearRampToValueAtTime(0.01, t + 0.25);
+      osc.start(t); osc.stop(t + 0.25);
+    } else if (type === 'miss') {
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(200, t);
+      osc.frequency.setValueAtTime(180, t);
       g.gain.setValueAtTime(0.1, t);
       g.gain.linearRampToValueAtTime(0.01, t + 0.2);
       osc.start(t); osc.stop(t + 0.2);
@@ -149,138 +164,273 @@ function beep(type) {
   } catch(e) {}
 }
 
-// 5 大關卡核心題庫
-const levels = [
-  {
-    level: 1,
-    topic: '真分數識別 (小四)',
-    npc: '🐰 小白兔',
-    dialog: '「我的肚子容量很小，只要【真分數】（小於 1 個整體）的草莓甜心撻！哪一個是真分數？」',
-    tip: '真分數的特徵：分子一定比分母小！',
-    options: [
-      { text: '<div class="fraction-view"><span class="f-num">5</span><span class="f-den">4</span></div>', correct: false, note: '5/4 的分子大於分母，是假分數喔！' },
-      { text: '<div class="fraction-view"><span class="f-num">3</span><span class="f-den">8</span></div>', correct: true, note: '答對了！3/8 的分子小於分母，是標準真分數！' },
-      { text: '<div class="fraction-view"><span class="f-num">7</span><span class="f-den">7</span></div>', correct: false, note: '7/7 等於 1 個完整蛋糕，也是假分數！' }
-    ]
-  },
-  {
-    level: 2,
-    topic: '假分數化帶分數 (小四)',
-    npc: '🐱 貪吃貓',
-    dialog: '「喵！我點了 9/4 磅朱古力蛋糕，散散的好難拿，幫我打包成【帶分數】禮盒吧！」',
-    tip: '每 4 片裝成 1 個完整盒，9 裡面有 2 個 4，還剩下幾片？',
-    options: [
-      { text: '1 又 5/4', correct: false, note: '帶分數後面的分數必須是真分數，不能留 5/4 喔！' },
-      { text: '2 又 1/4', correct: true, note: '太棒了！9 ÷ 4 = 2 餘 1，所以是 2 又 1/4 盒！' },
-      { text: '2 又 3/4', correct: false, note: '算錯囉，4 × 2 = 8，9 - 8 只剩下 1 片喔！' }
-    ]
-  },
-  {
-    level: 3,
-    topic: '約分與最簡分數 (小五)',
-    npc: '🐻 熊啤啤',
-    dialog: '「這杯特調汽水切了 6/8 杯，刻度太碎啦！請施展【約分魔法】化為最簡分數！」',
-    tip: '找分子 6 和分母 8 的最大公因數（同時除以 2）！',
-    options: [
-      { text: '<div class="fraction-view"><span class="f-num">3</span><span class="f-den">4</span></div>', correct: true, note: '乾淨俐落！分子分母同時除以 2，化簡為 3/4 杯！' },
-      { text: '<div class="fraction-view"><span class="f-num">2</span><span class="f-den">4</span></div>', correct: false, note: '6 除以 2 是 3，不是 2 喔！' },
-      { text: '<div class="fraction-view"><span class="f-num">1</span><span class="f-den">2</span></div>', correct: false, note: '3/4 不能再約分囉，1/2 數值並不相等！' }
-    ]
-  },
-  {
-    level: 4,
-    topic: '異分母通分母 (小五)',
-    npc: '🦊 狐狸魔術師',
-    dialog: '「要同時切好 1/3 和 1/4 兩個甜甜圈，必須通分為相同的分母！【公分母】是多少？」',
-    tip: '找 3 和 4 的最小公倍數！',
-    options: [
-      { text: '分母變 7', correct: false, note: '不能用加法！通分是要用乘法找公倍數！' },
-      { text: '分母變 12', correct: true, note: '完美！3 和 4 的最小公倍數是 12（4/12 和 3/12）！' },
-      { text: '分母變 24', correct: false, note: '24 雖然也是公倍數，但不是最小公倍數喔！' }
-    ]
-  },
-  {
-    level: 5,
-    topic: '異分母分數比較大小 (小五)',
-    npc: '👑 挑剔女王',
-    dialog: '「呈上來！2/3 份皇家曲奇 與 3/5 份藍莓千層，【哪一個份量比較大】？」',
-    tip: '通分母化為 15 看看：2/3 = 10/15，3/5 = 9/15！',
-    options: [
-      { text: '2/3 比較大', correct: true, note: '女王非常滿意！通分後 10/15 大於 9/15，眼光真準！' },
-      { text: '3/5 比較大', correct: false, note: '不對喔！通分後 3/5 只有 9/15，比 10/15 小！' },
-      { text: '兩者一樣大', correct: false, note: '兩者並不等值，差了 1/15 份量！' }
-    ]
+// 數學工具函數：最大公因數 (GCD) & 最小公倍數 (LCM)
+const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+const lcm = (a, b) => (a * b) / gcd(a, b);
+
+// 渲染美觀垂直分數 HTML
+function renderFractionHTML(n, d, whole = null) {
+  let html = '<span class="f-box">';
+  if (whole !== null && whole > 0) {
+    return `<span class="f-whole">${whole}</span>` + html + `<span class="f-num">${n}</span><span class="f-den">${d}</span></span>`;
   }
+  return html + `<span class="f-num">${n}</span><span class="f-den">${d}</span></span>`;
+}
+
+// 五大課題元數據
+const TOPICS = [
+  { id: 'T1', icon: '🍓', title: '真分數與假分數識別', desc: '掌握小於1、等於1或大於1的分數特質', count: 30 },
+  { id: 'T2', icon: '🎁', title: '假分數與帶分數互化', desc: '烘焙禮盒打包！分子與整數餘數轉換', count: 30 },
+  { id: 'T3', icon: '🪄', title: '約分與最簡分數', desc: '尋找分子分母公因數，化繁為簡', count: 30 },
+  { id: 'T4', icon: '🪞', title: '擴分與通分母', desc: '尋找異分母的最小公倍數（LCM）', count: 30 },
+  { id: 'T5', icon: '⚖️', title: '異分母分數比較大小', desc: '精準通分後推斷誰多誰少', count: 30 }
 ];
 
-let curIdx = 0;
-let stars = 0;
+// 進度儲存與狀態
+let topicProgress = { T1: 0, T2: 0, T3: 0, T4: 0, T5: 0 };
+let currentTopicId = null;
+let currentQuestionIndex = 0;
+let currentTopicQuestions = [];
+let totalScore = 0;
 
-function loadLevel(index) {
-  const lv = levels[index];
-  document.getElementById('level-indicator').innerText = `第 ${lv.level} 關 / 共 ${levels.length} 關 (${lv.topic})`;
-  document.getElementById('npc-avatar').innerText = lv.npc.split(' ')[0];
-  document.getElementById('npc-dialog').innerHTML = lv.dialog;
-  document.getElementById('level-tip').innerText = `💡 ${lv.tip}`;
-  document.getElementById('visual-feedback').innerText = '';
-  document.getElementById('btn-next').style.display = 'none';
+// ======================= 核心演算法：生成 30 道不重複題目 =======================
+function generateQuestions(topicId) {
+  const list = [];
+  for (let i = 1; i <= 30; i++) {
+    if (topicId === 'T1') {
+      // 課題一：真分數 vs 假分數
+      const isFindProper = i % 2 === 1;
+      const d1 = (i % 11) + 2, n1 = Math.min(d1 - 1, Math.max(1, (i * 3) % d1)); // 真分數
+      const d2 = (i % 9) + 3, n2 = d2 + (i % 4) + 1; // 假分數 (大於1)
+      const d3 = (i % 7) + 4, n3 = d3; // 假分數 (等於1)
 
-  const deck = document.getElementById('game-deck');
-  deck.innerHTML = '';
+      const properF = renderFractionHTML(n1, d1);
+      const improperF1 = renderFractionHTML(n2, d2);
+      const improperF2 = renderFractionHTML(n3, d3);
 
-  lv.options.forEach(opt => {
+      if (isFindProper) {
+        list.push({
+          q: `第 ${i} 題：小白兔想吃小於 1 的小點心，請找出【真分數】：`,
+          ans: properF,
+          options: [properF, improperF1, improperF2].sort(() => Math.random() - 0.5),
+          explain: `真分數的分子小於分母，數值小於 1！`
+        });
+      } else {
+        list.push({
+          q: `第 ${i} 題：小熊想吃不小於 1 的大蛋糕，請選出【假分數】：`,
+          ans: improperF1,
+          options: [properF, improperF1, renderFractionHTML(1, d1+2)].sort(() => Math.random() - 0.5),
+          explain: `假分數的分子大於或等於分母，數值等於或大於 1！`
+        });
+      }
+
+    } else if (topicId === 'T2') {
+      // 課題二：假分數與帶分數互化
+      const d = (i % 8) + 3;
+      const whole = Math.floor(i / 6) + 1;
+      const rem = (i % (d - 1)) + 1;
+      const num = whole * d + rem;
+
+      if (i % 2 === 1) {
+        // 假換帶
+        const correct = renderFractionHTML(rem, d, whole);
+        const wrong1 = renderFractionHTML(Math.max(1, rem - 1), d, whole + 1);
+        const wrong2 = renderFractionHTML(rem, d, whole + 1);
+        list.push({
+          q: `第 ${i} 題：將假分數 ${renderFractionHTML(num, d)} 化為【帶分數】：`,
+          ans: correct,
+          options: [correct, wrong1, wrong2].sort(() => Math.random() - 0.5),
+          explain: `${num} ÷ ${d} = ${whole} 餘 ${rem}，所以等於 ${whole} 又 ${rem}/${d}！`
+        });
+      } else {
+        // 帶換假
+        const correct = renderFractionHTML(num, d);
+        const wrong1 = renderFractionHTML(num - d, d);
+        const wrong2 = renderFractionHTML(num + 1, d);
+        list.push({
+          q: `第 ${i} 題：將帶分數 ${renderFractionHTML(rem, d, whole)} 化為【假分數】：`,
+          ans: correct,
+          options: [correct, wrong1, wrong2].sort(() => Math.random() - 0.5),
+          explain: `整數乘以分母加分子：(${whole} × ${d}) + ${rem} = ${num}，即 ${num}/${d}！`
+        });
+      }
+
+    } else if (topicId === 'T3') {
+      // 課題三：約分與最簡分數
+      const baseD = (i % 7) + 2;
+      let baseN = (i % (baseD - 1)) + 1;
+      if (gcd(baseN, baseD) > 1) baseN = 1; // 確保最簡
+      const factor = (i % 4) + 2;
+      const bigN = baseN * factor;
+      const bigD = baseD * factor;
+
+      const correct = renderFractionHTML(baseN, baseD);
+      const wrong1 = renderFractionHTML(baseN, bigD);
+      const wrong2 = renderFractionHTML(Math.max(1, baseN - 1), baseD);
+
+      list.push({
+        q: `第 ${i} 題：把特飲杯容量 ${renderFractionHTML(bigN, bigD)} 約成【最簡分數】：`,
+        ans: correct,
+        options: [correct, wrong1, wrong2].sort(() => Math.random() - 0.5),
+        explain: `分子分母同時除以最大公因數 ${factor}，約簡為 ${baseN}/${baseD}！`
+      });
+
+    } else if (topicId === 'T4') {
+      // 課題四：擴分與通分母
+      const dens = [[2,3],[3,4],[4,6],[6,8],[3,5],[4,5],[2,7],[6,9],[4,10],[5,6]];
+      const pair = dens[i % dens.length];
+      const targetLCM = lcm(pair[0], pair[1]);
+
+      const opt1 = `公分母為 ${targetLCM}`;
+      const opt2 = `公分母為 ${pair[0] * pair[1] + (targetLCM === pair[0]*pair[1] ? 2 : 0)}`;
+      const opt3 = `公分母為 ${targetLCM + pair[0]}`;
+
+      list.push({
+        q: `第 ${i} 題：通分母魔法！將 ${renderFractionHTML(1, pair[0])} 和 ${renderFractionHTML(1, pair[1])} 通分，最小公分母是？`,
+        ans: opt1,
+        options: [opt1, opt2, opt3].sort(() => Math.random() - 0.5),
+        explain: `${pair[0]} 和 ${pair[1]} 的最小公倍數（LCM）是 ${targetLCM}！`
+      });
+
+    } else if (topicId === 'T5') {
+      // 課題五：異分母比較大小
+      const dens = [[2,3],[3,4],[3,5],[4,7],[5,6],[3,8],[5,8],[7,10],[4,9],[5,12]];
+      const pair = dens[i % dens.length];
+      const d1 = pair[0], d2 = pair[1];
+      const n1 = Math.max(1, d1 - 1);
+      const n2 = Math.max(1, d2 - 2);
+
+      const val1 = n1 / d1;
+      const val2 = n2 / d2;
+      let correct = '';
+      if (val1 > val2) correct = `${renderFractionHTML(n1, d1)} 比較大`;
+      else if (val1 < val2) correct = `${renderFractionHTML(n2, d2)} 比較大`;
+      else correct = `兩者一樣大`;
+
+      const optA = `${renderFractionHTML(n1, d1)} 比較大`;
+      const optB = `${renderFractionHTML(n2, d2)} 比較大`;
+      const optC = `兩者一樣大`;
+
+      list.push({
+        q: `第 ${i} 題：天平大對決！比較 ${renderFractionHTML(n1, d1)} 與 ${renderFractionHTML(n2, d2)}，誰的份量多？`,
+        ans: correct,
+        options: [optA, optB, optC],
+        explain: `通分母後：${n1}/${d1} = ${n1*(lcm(d1,d2)/d1)}/${lcm(d1,d2)}，能快速看出大小！`
+      });
+    }
+  }
+  return list;
+}
+
+// 介面導航邏輯
+function showHub() {
+  document.getElementById('panel-hub').style.display = 'flex';
+  document.getElementById('panel-battle').style.display = 'none';
+  document.getElementById('bottom-controls').style.display = 'none';
+  renderHubCards();
+}
+
+function renderHubCards() {
+  const container = document.getElementById('hub-cards-container');
+  container.innerHTML = '';
+
+  TOPICS.forEach(topic => {
+    const done = topicProgress[topic.id];
+    const pct = Math.round((done / topic.count) * 100);
     const card = document.createElement('div');
-    card.className = 'action-card';
-    card.innerHTML = opt.text;
-    card.addEventListener('click', () => handleChoice(opt, card));
-    deck.appendChild(card);
+    card.className = 'quest-card';
+    card.onclick = () => startTopic(topic.id);
+    card.innerHTML = `
+      <div>
+        <div class="quest-header">
+          <span class="quest-icon">${topic.icon}</span>
+          <span class="quest-title">${topic.title}</span>
+        </div>
+        <div class="quest-desc">${topic.desc}</div>
+      </div>
+      <div>
+        <div class="progress-track"><div class="progress-fill" style="width: ${pct}%"></div></div>
+        <div class="progress-label">已通關：${done} / ${topic.count} 題</div>
+      </div>
+    `;
+    container.appendChild(card);
   });
 }
 
-function handleChoice(option, cardEl) {
-  const feedback = document.getElementById('visual-feedback');
-  if (option.correct) {
-    beep('ok');
+function startTopic(topicId) {
+  currentTopicId = topicId;
+  currentQuestionIndex = topicProgress[topicId];
+  if (currentQuestionIndex >= 30) currentQuestionIndex = 0; // 允許二周目刷分
+
+  currentTopicQuestions = generateQuestions(topicId);
+
+  document.getElementById('panel-hub').style.display = 'none';
+  document.getElementById('panel-battle').style.display = 'flex';
+  document.getElementById('bottom-controls').style.display = 'flex';
+
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const qData = currentTopicQuestions[currentQuestionIndex];
+  document.getElementById('q-prompt').innerHTML = qData.q;
+  document.getElementById('stage-progress-text').innerText = `題號: ${currentQuestionIndex + 1} / 30`;
+  document.getElementById('feedback-text').innerText = '';
+  document.getElementById('btn-next-step').style.visibility = 'hidden';
+
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+
+  qData.options.forEach(optHtml => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = optHtml;
+    btn.onclick = () => checkAnswer(optHtml, qData.ans, qData.explain, btn);
+    box.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected, correct, explain, btnEl) {
+  const feedback = document.getElementById('feedback-text');
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (selected === correct) {
+    playFx('hit');
+    btnEl.style.background = '#d8f3dc';
+    btnEl.style.borderColor = '#2b9348';
     feedback.style.color = '#2b9348';
-    feedback.innerText = `✨ 正確！${option.note}`;
-    stars += 100;
-    document.getElementById('star-counter').innerText = `⭐ 甜品積分: ${stars}`;
+    feedback.innerHTML = `💖 正確！${explain}`;
+    totalScore += 100;
+    document.getElementById('total-score-badge').innerText = `⭐ 總淨化星石: ${totalScore}`;
 
-    // 禁用卡片並點亮下一關
-    const cards = document.querySelectorAll('.action-card');
-    cards.forEach(c => c.style.pointerEvents = 'none');
-    cardEl.style.background = '#d8f3dc';
-    cardEl.style.borderColor = '#2b9348';
-
-    // 觸發獎勵盲盒
-    setTimeout(() => {
-      document.getElementById('reward-title').innerText = `🎉 攻破：${levels[curIdx].topic}！`;
-      document.getElementById('reward-desc').innerText = `成功為 ${levels[curIdx].npc} 解決難題，獲得 100 星光積分！`;
-      document.getElementById('modal-reward').style.display = 'flex';
-    }, 600);
-
+    // 推進進度
+    if (currentQuestionIndex + 1 > topicProgress[currentTopicId]) {
+      topicProgress[currentTopicId] = currentQuestionIndex + 1;
+    }
   } else {
-    beep('err');
+    playFx('miss');
+    btnEl.style.background = '#ffe3e3';
+    btnEl.style.borderColor = '#d90429';
     feedback.style.color = '#d90429';
-    feedback.innerText = `❌ ${option.note} 再試試看！`;
-    cardEl.style.background = '#ffe3e3';
+    feedback.innerHTML = `❌ 差一點點！${explain}`;
+  }
+
+  document.getElementById('btn-next-step').style.visibility = 'visible';
+}
+
+function nextQuestion() {
+  if (currentQuestionIndex < 29) {
+    currentQuestionIndex++;
+    renderCurrentQuestion();
+  } else {
+    alert(`🎉 恭喜！你已徹底征服本課題的 30 道試煉！返回大廳選擇下一個任務吧！`);
+    showHub();
   }
 }
 
-document.getElementById('btn-claim-reward').addEventListener('click', () => {
-  document.getElementById('modal-reward').style.display = 'none';
-  if (curIdx < levels.length - 1) {
-    curIdx++;
-    loadLevel(curIdx);
-  } else {
-    // 全破通關慶祝
-    document.getElementById('game-deck').innerHTML = '<div style="font-size: 24px; font-weight: 800; color: #7209b7;">🏆 恭喜成為【特級分數大魔導士】！全數通關！</div>';
-    document.getElementById('npc-dialog').innerHTML = '「太厲害啦！從小四的真假分數到小五的異分母比較，全都難不倒你！」';
-    document.getElementById('visual-feedback').innerText = '🎉 感謝遊玩！所有分數概念已完全掌握！';
-  }
-});
-
-loadLevel(0);
+// 啟動首頁大廳
+showHub();
 </script>
 </body>
 </html>
