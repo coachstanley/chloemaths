@@ -45,7 +45,6 @@
       -webkit-user-select: none;
     }
 
-    /* iPad Safari top-left safe area clearance */
     .top-bar-safe {
       display: flex;
       justify-content: flex-end;
@@ -102,7 +101,6 @@
       z-index: 1;
     }
 
-    /* Cards */
     .card {
       background: var(--card-bg);
       border-radius: var(--border-radius);
@@ -112,7 +110,6 @@
       border: 2px solid #E1EFEF;
     }
 
-    /* Typography */
     h1 {
       font-size: 2.2rem;
       font-weight: 800;
@@ -138,7 +135,6 @@
       color: var(--text);
     }
 
-    /* Fraction display */
     .frac {
       display: inline-flex;
       flex-direction: column;
@@ -174,7 +170,6 @@
       color: var(--accent-deep);
     }
 
-    /* Buttons */
     button {
       font-family: inherit;
       touch-action: manipulation;
@@ -235,7 +230,6 @@
       color: var(--primary);
     }
 
-    /* Visualizer Area */
     .visual-board {
       background: #F8FCFC;
       border-radius: 16px;
@@ -308,7 +302,6 @@
       background: var(--accent);
     }
 
-    /* Feedback Box */
     .feedback-box {
       margin-top: 18px;
       border-radius: 14px;
@@ -340,7 +333,6 @@
       gap: 6px;
     }
 
-    /* Step guide interactive list */
     .steps-container {
       background: #FAF8ED;
       border: 2px solid #F5E8BE;
@@ -367,7 +359,6 @@
       margin-top: 12px;
     }
 
-    /* Options Grid */
     .options-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -422,7 +413,6 @@
       opacity: 0.92;
     }
 
-    /* Progress bar */
     .progress-bar-wrap {
       display: flex;
       gap: 8px;
@@ -445,7 +435,6 @@
       background: var(--accent);
     }
 
-    /* Animations */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.96); }
       100% { opacity: 1; transform: scale(1); }
@@ -461,7 +450,6 @@
       animation: floatStar 1.8s infinite ease-in-out;
     }
 
-    /* Utilities */
     .hidden {
       display: none !important;
     }
@@ -497,7 +485,6 @@
 </head>
 <body>
 
-  <!-- iPad Safe Space & Header -->
   <div class="top-bar-safe">
     <button type="button" id="soundToggleBtn" class="sound-btn" title="切換音效">🔊</button>
     <div class="stars-badge" title="獲得的星星">
@@ -539,7 +526,6 @@
 
     <!-- QUEST PLAY SCREEN -->
     <div id="screenQuest" class="card hidden">
-      <!-- Level Progress Bar -->
       <div class="progress-bar-wrap" id="progBar">
         <div class="prog-dot active"></div>
         <div class="prog-dot"></div>
@@ -547,27 +533,21 @@
         <div class="prog-dot"></div>
       </div>
 
-      <!-- Level Title & Question Context -->
       <h2 id="questTitle">第一關：辨認真分數與假分數</h2>
       <p id="questPrompt" style="margin-bottom: 12px; font-weight: 600; font-size: 1.2rem;"></p>
 
-      <!-- Visual Area (SVG Pies / Bars) -->
       <div class="visual-board" id="visualBoard"></div>
 
-      <!-- Guided Thinking / Mid-step area -->
       <div id="guideArea" class="steps-container hidden"></div>
 
-      <!-- Options / Answer Area -->
       <div id="optionsArea" class="options-grid"></div>
 
-      <!-- Immediate Explanation & Feedback Box -->
       <div id="feedbackBox" class="feedback-box">
         <h4 id="feedbackTitle"></h4>
         <p id="feedbackText" style="margin-bottom: 8px;"></p>
         <div id="feedbackWhy" style="font-size: 1.05rem; line-height: 1.5;"></div>
       </div>
 
-      <!-- Action Footer -->
       <div class="action-row">
         <button type="button" id="retryBtn" class="btn btn-outline hidden">再試一次 🔄</button>
         <button type="button" id="nextBtn" class="btn btn-accent hidden">下一題 ➔</button>
@@ -609,24 +589,30 @@
   </div>
 
   <script>
-    // --- Sound Synth Engine (Web Audio API) ---
+    // --- 音效引擎（防阻斷安全封裝）---
     const Sound = {
       ctx: null,
       muted: false,
       init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          console.warn("音訊初始化略過:", e);
         }
       },
       playPop() {
         if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
         try {
+          this.init();
+          if (!this.ctx) return;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sine';
@@ -642,9 +628,9 @@
       },
       playCorrect() {
         if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
         try {
+          this.init();
+          if (!this.ctx) return;
           const now = this.ctx.currentTime;
           [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
             const osc = this.ctx.createOscillator();
@@ -663,9 +649,9 @@
       },
       playWrong() {
         if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
         try {
+          this.init();
+          if (!this.ctx) return;
           const now = this.ctx.currentTime;
           [280, 220].forEach((freq, idx) => {
             const osc = this.ctx.createOscillator();
@@ -683,7 +669,7 @@
       }
     };
 
-    // --- Helper SVG Draw Functions ---
+    // --- SVG 視覺渲染 ---
     const Visuals = {
       createPies(num, den) {
         const fullPies = Math.ceil(num / den);
@@ -755,7 +741,7 @@
       }
     };
 
-    // --- Game Logic and Levels Data ---
+    // --- 遊戲邏輯與關卡資料 ---
     const Game = {
       stars: 0,
       currentStage: 0,
@@ -846,51 +832,78 @@
       },
 
       init() {
+        console.log("遊戲初始化中...");
         const startBtn = document.getElementById('startQuestBtn');
         const retryBtn = document.getElementById('retryBtn');
         const nextBtn = document.getElementById('nextBtn');
         const restartBtn = document.getElementById('restartGameBtn');
         const soundBtn = document.getElementById('soundToggleBtn');
 
-        if (startBtn) startBtn.addEventListener('click', () => { Sound.playPop(); Game.startQuest(); });
-        if (retryBtn) retryBtn.addEventListener('click', () => { Sound.playPop(); Game.retryCurrent(); });
-        if (nextBtn) nextBtn.addEventListener('click', () => { Sound.playPop(); Game.nextQuest(); });
-        if (restartBtn) restartBtn.addEventListener('click', () => { Sound.playPop(); Game.restartGame(); });
-
-        if (soundBtn) {
-          soundBtn.addEventListener('click', () => {
-            Sound.muted = !Sound.muted;
-            soundBtn.textContent = Sound.muted ? '🔇' : '🔊';
-          });
+        if (startBtn) {
+          startBtn.onclick = (e) => {
+            e.preventDefault();
+            Game.startQuest();
+            Sound.playPop();
+          };
         }
 
-        // 解鎖 iOS Safari AudioContext
-        const unlockAudio = () => {
-          Sound.init();
-          document.removeEventListener('touchstart', unlockAudio);
-          document.removeEventListener('click', unlockAudio);
-        };
-        document.addEventListener('touchstart', unlockAudio, { once: true });
-        document.addEventListener('click', unlockAudio, { once: true });
+        if (retryBtn) {
+          retryBtn.onclick = (e) => {
+            e.preventDefault();
+            Game.retryCurrent();
+            Sound.playPop();
+          };
+        }
+
+        if (nextBtn) {
+          nextBtn.onclick = (e) => {
+            e.preventDefault();
+            Game.nextQuest();
+            Sound.playPop();
+          };
+        }
+
+        if (restartBtn) {
+          restartBtn.onclick = (e) => {
+            e.preventDefault();
+            Game.restartGame();
+            Sound.playPop();
+          };
+        }
+
+        if (soundBtn) {
+          soundBtn.onclick = (e) => {
+            e.preventDefault();
+            Sound.muted = !Sound.muted;
+            soundBtn.textContent = Sound.muted ? '🔇' : '🔊';
+          };
+        }
       },
 
       startQuest() {
-        document.getElementById('screenStart').classList.add('hidden');
-        document.getElementById('screenSummary').classList.add('hidden');
-        document.getElementById('screenQuest').classList.remove('hidden');
+        console.log("開始探險！");
+        const sStart = document.getElementById('screenStart');
+        const sSummary = document.getElementById('screenSummary');
+        const sQuest = document.getElementById('screenQuest');
+
+        if (sStart) sStart.classList.add('hidden');
+        if (sSummary) sSummary.classList.add('hidden');
+        if (sQuest) sQuest.classList.remove('hidden');
+
         this.currentStage = 0;
         this.loadStage(0);
       },
 
       updateStars(delta) {
         this.stars += delta;
-        document.getElementById('starCounter').textContent = this.stars;
+        const starEl = document.getElementById('starCounter');
+        if (starEl) starEl.textContent = this.stars;
       },
 
       loadStage(index) {
         const stage = this.stages[index];
+        if (!stage) return;
 
-        // 進度小圓點更新
         const dots = document.querySelectorAll('.prog-dot');
         dots.forEach((dot, i) => {
           dot.className = 'prog-dot';
@@ -898,169 +911,25 @@
           if (i === index) dot.classList.add('active');
         });
 
-        // 題目標題與視覺元件
-        document.getElementById('questTitle').innerText = stage.name;
-        document.getElementById('questPrompt').innerHTML = stage.prompt;
-        document.getElementById('visualBoard').innerHTML = stage.renderVisual();
+        const qTitle = document.getElementById('questTitle');
+        const qPrompt = document.getElementById('questPrompt');
+        const vBoard = document.getElementById('visualBoard');
 
-        // 解難思考引導區
+        if (qTitle) qTitle.innerText = stage.name;
+        if (qPrompt) qPrompt.innerHTML = stage.prompt;
+        if (vBoard) vBoard.innerHTML = stage.renderVisual();
+
         const guideArea = document.getElementById('guideArea');
-        if (stage.guide) {
-          guideArea.classList.remove('hidden');
-          guideArea.innerHTML = `
-            <span class="step-tag">💡 解難思考引導</span>
-            <div style="font-weight:700; margin-bottom:8px; font-size:1.1rem;">${stage.guide.question}</div>
-            <div class="step-choices" id="guideChoices"></div>
-            <div id="guideFeedback" style="margin-top:10px; font-size:1.05rem; font-weight:600; display:none;"></div>
-          `;
+        if (guideArea) {
+          if (stage.guide) {
+            guideArea.classList.remove('hidden');
+            guideArea.innerHTML = `
+              <span class="step-tag">💡 解難思考引導</span>
+              <div style="font-weight:700; margin-bottom:8px; font-size:1.1rem;">${stage.guide.question}</div>
+              <div class="step-choices" id="guideChoices"></div>
+              <div id="guideFeedback" style="margin-top:10px; font-size:1.05rem; font-weight:600; display:none;"></div>
+            `;
 
-          const guideContainer = document.getElementById('guideChoices');
-          stage.guide.options.forEach((opt, i) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn btn-outline';
-            btn.style.fontSize = '1rem';
-            btn.style.padding = '10px 14px';
-            btn.style.minHeight = '48px';
-            btn.textContent = opt.text;
-            btn.addEventListener('click', () => {
-              Sound.playPop();
-              Game.handleGuideChoice(i, btn);
-            });
-            guideContainer.appendChild(btn);
-          });
-        } else {
-          guideArea.classList.add('hidden');
-          guideArea.innerHTML = '';
-        }
-
-        // 題目選項設定
-        const optsArea = document.getElementById('optionsArea');
-        optsArea.innerHTML = '';
-        stage.options.forEach((opt, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'option-btn';
-          btn.id = `opt-btn-${i}`;
-          btn.innerHTML = opt.html || opt.label;
-          btn.addEventListener('click', () => {
-            Game.handleMainChoice(i);
-          });
-          optsArea.appendChild(btn);
-        });
-
-        // 重置反饋框與動作按鈕
-        const fbBox = document.getElementById('feedbackBox');
-        fbBox.className = 'feedback-box';
-        fbBox.style.display = 'none';
-        document.getElementById('retryBtn').classList.add('hidden');
-        document.getElementById('nextBtn').classList.add('hidden');
-      },
-
-      handleGuideChoice(optIdx, btnElement) {
-        const stage = this.stages[this.currentStage];
-        const opt = stage.guide.options[optIdx];
-        const gFb = document.getElementById('guideFeedback');
-        const guideButtons = document.querySelectorAll('#guideChoices button');
-        guideButtons.forEach(b => b.classList.remove('selected'));
-        if (btnElement) btnElement.classList.add('selected');
-
-        gFb.style.display = 'block';
-        if (opt.correct) {
-          gFb.style.color = 'var(--success)';
-          gFb.innerHTML = `✔️ ${opt.reason}`;
-        } else {
-          gFb.style.color = 'var(--error)';
-          gFb.innerHTML = `💡 提示：${opt.reason}`;
-        }
-      },
-
-      handleMainChoice(optIdx) {
-        const stage = this.stages[this.currentStage];
-        const chosen = stage.options[optIdx];
-        const fbBox = document.getElementById('feedbackBox');
-        const fbTitle = document.getElementById('feedbackTitle');
-        const fbText = document.getElementById('feedbackText');
-        const fbWhy = document.getElementById('feedbackWhy');
-        const retryBtn = document.getElementById('retryBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const allOptionBtns = document.querySelectorAll('.option-btn');
-
-        // 鎖定所有選項防止連擊
-        allOptionBtns.forEach((b, i) => {
-          b.disabled = true;
-          b.classList.remove('selected', 'is-correct', 'is-wrong');
-          if (i === optIdx) {
-            b.classList.add('selected');
-            b.classList.add(chosen.correct ? 'is-correct' : 'is-wrong');
-          }
-        });
-
-        fbBox.style.display = 'block';
-
-        if (chosen.correct) {
-          Sound.playCorrect();
-          fbBox.className = 'feedback-box correct';
-          fbTitle.innerHTML = '🎉 太棒了！回答正確！';
-          fbText.innerHTML = '你掌握了解題的關鍵技巧。';
-          fbWhy.innerHTML = stage.why;
-          retryBtn.classList.add('hidden');
-          nextBtn.classList.remove('hidden');
-
-          if (!stage.cleared) {
-            stage.cleared = true;
-            this.updateStars(1);
-          }
-        } else {
-          Sound.playWrong();
-          fbBox.className = 'feedback-box wrong';
-          fbTitle.innerHTML = '再想一想，你離答案很接近了！';
-          fbText.innerHTML = '請參考下方思考引導，再試一次：';
-          fbWhy.innerHTML = stage.hint;
-          retryBtn.classList.remove('hidden');
-          nextBtn.classList.add('hidden');
-        }
-      },
-
-      retryCurrent() {
-        document.querySelectorAll('.option-btn').forEach(b => {
-          b.disabled = false;
-          b.classList.remove('selected', 'is-correct', 'is-wrong');
-        });
-        const fbBox = document.getElementById('feedbackBox');
-        fbBox.className = 'feedback-box';
-        fbBox.style.display = 'none';
-        document.getElementById('retryBtn').classList.add('hidden');
-      },
-
-      nextQuest() {
-        if (this.currentStage < this.stages.length - 1) {
-          this.currentStage++;
-          this.loadStage(this.currentStage);
-        } else {
-          this.showSummary();
-        }
-      },
-
-      showSummary() {
-        document.getElementById('screenQuest').classList.add('hidden');
-        document.getElementById('screenSummary').classList.remove('hidden');
-        document.getElementById('finalStars').innerText = this.stars;
-      },
-
-      restartGame() {
-        this.stages.forEach(s => s.cleared = false);
-        this.stars = 0;
-        document.getElementById('starCounter').textContent = '0';
-        this.startQuest();
-      }
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => Game.init());
-    } else {
-      Game.init();
-    }
-  </script>
-</body>
-</html>
+            const guideContainer = document.getElementById('guideChoices');
+            stage.guide.options.forEach((opt, i) => {
+              const btn = document.cre
