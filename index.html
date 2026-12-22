@@ -85,6 +85,7 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.05);
       transition: transform 0.1s;
     }
+
     .sound-btn:active {
       transform: scale(0.92);
     }
@@ -148,21 +149,25 @@
       line-height: 1.1;
       margin: 0 4px;
     }
+
     .frac-top {
       border-bottom: 2.5px solid currentColor;
       padding: 1px 4px;
       font-size: 1.2em;
     }
+
     .frac-bottom {
       padding: 1px 4px;
       font-size: 1.2em;
     }
+
     .mixed-wrap {
       display: inline-flex;
       align-items: center;
       font-weight: 800;
       font-size: 1.25em;
     }
+
     .mixed-whole {
       margin-right: 4px;
       font-size: 1.2em;
@@ -192,31 +197,38 @@
       transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
       min-height: 58px;
     }
+
     .btn:hover {
       background: #329f99;
     }
+
     .btn:active {
       transform: translateY(3px) scale(0.98);
       box-shadow: 0 2px 6px rgba(58, 175, 169, 0.35);
     }
+
     .btn-accent {
       background: var(--accent);
       color: #523600;
       box-shadow: 0 6px 16px rgba(255, 183, 3, 0.4);
     }
+
     .btn-accent:hover {
       background: #f0ac00;
     }
+
     .btn-outline {
       background: #FFF;
       border: 2.5px solid #D5E7E7;
       color: var(--text);
       box-shadow: 0 4px 10px rgba(0,0,0,0.04);
     }
+
     .btn-outline:hover {
       background: #F4FBFA;
       border-color: var(--primary-light);
     }
+
     .btn-outline.selected {
       border-color: var(--primary-light);
       background: #EAF8F7;
@@ -236,6 +248,7 @@
       justify-content: center;
       min-height: 180px;
     }
+
     .visual-pies {
       display: flex;
       flex-wrap: wrap;
@@ -243,6 +256,7 @@
       justify-content: center;
       align-items: center;
     }
+
     .visual-strip-group {
       display: flex;
       flex-direction: column;
@@ -250,17 +264,20 @@
       width: 100%;
       max-width: 620px;
     }
+
     .strip-row {
       display: flex;
       align-items: center;
       gap: 14px;
     }
+
     .strip-label {
       width: 100px;
       text-align: right;
       font-weight: 700;
       font-size: 1.15rem;
     }
+
     .strip-outer {
       flex: 1;
       height: 46px;
@@ -271,18 +288,22 @@
       border: 2.5px solid #8FAFAF;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
     }
+
     .strip-part {
       flex: 1;
       border-right: 2px solid #FFF;
       background: #DFECEB;
       transition: background 0.3s ease;
     }
+
     .strip-part:last-child {
       border-right: none;
     }
+
     .strip-part.filled {
       background: var(--pie-fill);
     }
+
     .strip-part.filled-alt {
       background: var(--accent);
     }
@@ -296,18 +317,21 @@
       border-left: 6px solid transparent;
       display: none;
     }
+
     .feedback-box.correct {
       display: block !important;
       background: #EBF8E7;
       border-color: var(--success);
       color: #1B4D08;
     }
+
     .feedback-box.wrong {
       display: block !important;
       background: #FFF1F0;
       border-color: var(--error);
       color: #6C151D;
     }
+
     .feedback-box h4 {
       font-size: 1.25rem;
       margin-bottom: 6px;
@@ -324,6 +348,7 @@
       padding: 16px;
       margin: 16px 0;
     }
+
     .step-tag {
       background: var(--accent-deep);
       color: #FFF;
@@ -334,6 +359,7 @@
       display: inline-block;
       margin-bottom: 8px;
     }
+
     .step-choices {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -348,6 +374,7 @@
       gap: 14px;
       margin: 18px 0;
     }
+
     .option-btn {
       padding: 16px 12px;
       background: #FFF;
@@ -363,26 +390,36 @@
       min-height: 72px;
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .option-btn:hover {
+
+    .option-btn:hover:not(:disabled) {
       background: #F4FBFA;
       border-color: var(--primary-light);
     }
-    .option-btn:active {
+
+    .option-btn:active:not(:disabled) {
       transform: scale(0.97);
     }
+
     .option-btn.selected {
       border-color: var(--primary);
       background: #EAF8F7;
     }
+
     .option-btn.is-correct {
-      border-color: var(--success);
-      background: #EBF8E7;
-      color: #1B4D08;
+      border-color: var(--success) !important;
+      background: #EBF8E7 !important;
+      color: #1B4D08 !important;
     }
+
     .option-btn.is-wrong {
-      border-color: var(--error);
-      background: #FFF1F0;
-      color: #6C151D;
+      border-color: var(--error) !important;
+      background: #FFF1F0 !important;
+      color: #6C151D !important;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
     }
 
     /* Progress bar */
@@ -391,6 +428,7 @@
       gap: 8px;
       margin-bottom: 20px;
     }
+
     .prog-dot {
       flex: 1;
       height: 10px;
@@ -398,9 +436,11 @@
       border-radius: 5px;
       transition: background 0.3s;
     }
+
     .prog-dot.active {
       background: var(--primary-light);
     }
+
     .prog-dot.done {
       background: var(--accent);
     }
@@ -410,10 +450,12 @@
       0% { opacity: 0; transform: scale(0.96); }
       100% { opacity: 1; transform: scale(1); }
     }
+
     @keyframes floatStar {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
     }
+
     .star-anim {
       display: inline-block;
       animation: floatStar 1.8s infinite ease-in-out;
@@ -423,6 +465,7 @@
     .hidden {
       display: none !important;
     }
+
     .action-row {
       display: flex;
       justify-content: flex-end;
@@ -438,11 +481,13 @@
       margin: 12px 0;
       border: 1px solid #D5EBEA;
     }
+
     .summary-card dt {
       font-weight: 800;
       color: var(--primary);
       margin-bottom: 4px;
     }
+
     .summary-card dd {
       margin-left: 0;
       color: #3B5357;
@@ -462,7 +507,6 @@
   </div>
 
   <div class="container">
-
     <!-- START SCREEN -->
     <div id="screenStart" class="card">
       <div style="text-align: center; margin-bottom: 24px;">
@@ -562,7 +606,6 @@
         再次探險 🔄
       </button>
     </div>
-
   </div>
 
   <script>
@@ -646,11 +689,9 @@
         const fullPies = Math.ceil(num / den);
         let remNum = num;
         let html = '<div class="visual-pies">';
-
         for (let p = 0; p < fullPies; p++) {
           const filledInThisPie = Math.min(den, remNum);
           remNum -= filledInThisPie;
-
           html += `
             <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
               <svg width="120" height="120" viewBox="-1.1 -1.1 2.2 2.2" style="transform: rotate(-90deg); filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.08));">
@@ -718,7 +759,6 @@
     const Game = {
       stars: 0,
       currentStage: 0,
-
       stages: [
         {
           id: 1,
@@ -736,6 +776,7 @@
             { id: "proper", label: "真分數", correct: false },
             { id: "improper", label: "假分數", correct: true }
           ],
+          hint: "💡 <b>解題思考：</b>請看看圓形餅圖！如果塗色部分已經<b>填滿至少 1 個完整的圓</b>，代表分子大於或等於分母，這屬於哪一種分數呢？",
           why: "<b>思考原理：</b>假分數的分子大於或等於分母。因為 5 > 4，它的數值大於 1（如圖示已填滿一個整圓且還有多），所以是<b>假分數</b>。"
         },
         {
@@ -755,6 +796,7 @@
             { id: "B", html: '<span class="mixed-wrap"><span class="mixed-whole">2</span><span class="frac"><span class="frac-top">1</span><span class="frac-bottom">3</span></span></span>', correct: true },
             { id: "C", html: '<span class="mixed-wrap"><span class="mixed-whole">3</span><span class="frac"><span class="frac-top">1</span><span class="frac-bottom">3</span></span></span>', correct: false }
           ],
+          hint: "💡 <b>解題思考：</b>利用除法算算看：分子除以分母（7 ÷ 3）。商是整數部分，餘數則是剩下來的分子，分母依然是 3 喔！",
           why: "<b>換算步驟：</b> 7 ÷ 3 = 2（商是整數部分）餘 1（餘數是分子）。分母保持為 3，因此等於 <b>2又三分之一</b>。"
         },
         {
@@ -770,10 +812,11 @@
             ]
           },
           options: [
-            { id: "f1", html: '<span class="frac"><span class="frac-top">3</span><span class="frac-bottom">4</span></span> 比較大', correct: true },
+            { id: "f1", html: '<span class="frac"><span class="frac-top">3</span><span class="frac-bottom'>4</span></span> 比較大', correct: true },
             { id: "eq", html: '兩者一樣大', correct: false },
             { id: "f2", html: '<span class="frac"><span class="frac-top">5</span><span class="frac-bottom'>8</span></span> 比較大', correct: false }
           ],
+          hint: "💡 <b>解題思考：</b>請仔細看上方的條形圖長度，或先將 3/4 的分子分母同乘以 2 擴分成同分母（八分之幾），再比較大小！",
           why: "<b>比較原因：</b>把 3/4 通分：分子和分母同乘 2 得 6/8。因為 6/8 > 5/8，從圖形條看也是 3/4 佔據的長度更長，因此 <b>3/4 比較大</b>。"
         },
         {
@@ -789,10 +832,11 @@
             ]
           },
           options: [
-            { id: "optA", html: '通分後為 3/6 < 4/6，所以 <span class="frac"><span class="frac-top">2</span><span class="frac-bottom">3</span></span> 較大', correct: true },
-            { id: "optB", html: '通分後為 4/6 < 3/6，所以 <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">2</span></span> 較大', correct: false },
+            { id: "optA", html: '通分後為 3/6 < 4/6，所以 <span class="frac"><span class="frac-top">2</span><span class="frac-bottom'>3</span></span> 較大', correct: true },
+            { id: "optB", html: '通分後為 4/6 < 3/6，所以 <span class="frac"><span class="frac-top">1</span><span class="frac-bottom'>2</span></span> 較大', correct: false },
             { id: "optC", html: '兩者通分後相等', correct: false }
           ],
+          hint: "💡 <b>解題思考：</b>分母 2 和 3 的公倍數是 6。請將 1/2（上下乘 3）與 2/3（上下乘 2）分別擴分後，看看各自的分子是多少！",
           why: "<b>思考步驟：</b><br>1. 找出公分母 6；<br>2. 1/2 擴分為 3/6（上下乘3）；<br>3. 2/3 擴分為 4/6（上下乘2）；<br>4. 3/6 < 4/6，所以 <b>2/3 較大</b>！"
         }
       ],
@@ -802,7 +846,6 @@
       },
 
       init() {
-        // Direct event listener bindings with safety
         const startBtn = document.getElementById('startQuestBtn');
         const retryBtn = document.getElementById('retryBtn');
         const nextBtn = document.getElementById('nextBtn');
@@ -813,12 +856,22 @@
         if (retryBtn) retryBtn.addEventListener('click', () => { Sound.playPop(); Game.retryCurrent(); });
         if (nextBtn) nextBtn.addEventListener('click', () => { Sound.playPop(); Game.nextQuest(); });
         if (restartBtn) restartBtn.addEventListener('click', () => { Sound.playPop(); Game.restartGame(); });
+
         if (soundBtn) {
           soundBtn.addEventListener('click', () => {
             Sound.muted = !Sound.muted;
             soundBtn.textContent = Sound.muted ? '🔇' : '🔊';
           });
         }
+
+        // 解鎖 iOS Safari AudioContext
+        const unlockAudio = () => {
+          Sound.init();
+          document.removeEventListener('touchstart', unlockAudio);
+          document.removeEventListener('click', unlockAudio);
+        };
+        document.addEventListener('touchstart', unlockAudio, { once: true });
+        document.addEventListener('click', unlockAudio, { once: true });
       },
 
       startQuest() {
@@ -837,7 +890,7 @@
       loadStage(index) {
         const stage = this.stages[index];
 
-        // Progress dots
+        // 進度小圓點更新
         const dots = document.querySelectorAll('.prog-dot');
         dots.forEach((dot, i) => {
           dot.className = 'prog-dot';
@@ -845,12 +898,12 @@
           if (i === index) dot.classList.add('active');
         });
 
-        // Setup texts & visuals
+        // 題目標題與視覺元件
         document.getElementById('questTitle').innerText = stage.name;
         document.getElementById('questPrompt').innerHTML = stage.prompt;
         document.getElementById('visualBoard').innerHTML = stage.renderVisual();
 
-        // Setup guidance intermediate step
+        // 解難思考引導區
         const guideArea = document.getElementById('guideArea');
         if (stage.guide) {
           guideArea.classList.remove('hidden');
@@ -860,7 +913,7 @@
             <div class="step-choices" id="guideChoices"></div>
             <div id="guideFeedback" style="margin-top:10px; font-size:1.05rem; font-weight:600; display:none;"></div>
           `;
-          
+
           const guideContainer = document.getElementById('guideChoices');
           stage.guide.options.forEach((opt, i) => {
             const btn = document.createElement('button');
@@ -881,7 +934,7 @@
           guideArea.innerHTML = '';
         }
 
-        // Setup answer options
+        // 題目選項設定
         const optsArea = document.getElementById('optionsArea');
         optsArea.innerHTML = '';
         stage.options.forEach((opt, i) => {
@@ -896,7 +949,7 @@
           optsArea.appendChild(btn);
         });
 
-        // Reset feedback & controls
+        // 重置反饋框與動作按鈕
         const fbBox = document.getElementById('feedbackBox');
         fbBox.className = 'feedback-box';
         fbBox.style.display = 'none';
@@ -908,11 +961,10 @@
         const stage = this.stages[this.currentStage];
         const opt = stage.guide.options[optIdx];
         const gFb = document.getElementById('guideFeedback');
-
         const guideButtons = document.querySelectorAll('#guideChoices button');
         guideButtons.forEach(b => b.classList.remove('selected'));
         if (btnElement) btnElement.classList.add('selected');
-        
+
         gFb.style.display = 'block';
         if (opt.correct) {
           gFb.style.color = 'var(--success)';
@@ -932,9 +984,11 @@
         const fbWhy = document.getElementById('feedbackWhy');
         const retryBtn = document.getElementById('retryBtn');
         const nextBtn = document.getElementById('nextBtn');
-
         const allOptionBtns = document.querySelectorAll('.option-btn');
+
+        // 鎖定所有選項防止連擊
         allOptionBtns.forEach((b, i) => {
+          b.disabled = true;
           b.classList.remove('selected', 'is-correct', 'is-wrong');
           if (i === optIdx) {
             b.classList.add('selected');
@@ -961,8 +1015,8 @@
           Sound.playWrong();
           fbBox.className = 'feedback-box wrong';
           fbTitle.innerHTML = '再想一想，你離答案很接近了！';
-          fbText.innerHTML = '請回頭看看上方的思考引導與圖形條示：';
-          fbWhy.innerHTML = stage.why;
+          fbText.innerHTML = '請參考下方思考引導，再試一次：';
+          fbWhy.innerHTML = stage.hint;
           retryBtn.classList.remove('hidden');
           nextBtn.classList.add('hidden');
         }
@@ -970,6 +1024,7 @@
 
       retryCurrent() {
         document.querySelectorAll('.option-btn').forEach(b => {
+          b.disabled = false;
           b.classList.remove('selected', 'is-correct', 'is-wrong');
         });
         const fbBox = document.getElementById('feedbackBox');
@@ -1001,7 +1056,6 @@
       }
     };
 
-    // Fail-safe initialization for DOM loaded state
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => Game.init());
     } else {
