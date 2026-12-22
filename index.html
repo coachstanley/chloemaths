@@ -3,351 +3,268 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>魔法甜心：分數守護者 Roblox Style</title>
+<title>魔法甜心：千層蛋糕工坊</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  :root {
+    --pink-light: #ffeef2;
+    --pink-main: #ff758f;
+    --purple-main: #a288e3;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif; }
   body {
-    background: #1e1233;
-    font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; overflow: hidden; touch-action: none;
+    background: #2b1d3a; display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; overflow: hidden; touch-action: manipulation;
   }
-  #game-container {
-    position: relative; width: 100vw; height: 56.25vw;
-    max-height: 100vh; max-width: 177.78vh;
-    background: linear-gradient(180deg, #b8e2f2 0%, #ffeaf1 100%);
-    overflow: hidden; border-radius: 16px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-  }
-  canvas { width: 100%; height: 100%; display: block; }
-  
-  /* Roblox 風格頂部 HUD */
-  .hud-top {
-    position: absolute; top: 16px; left: 20px; right: 20px;
-    display: flex; justify-content: space-between; pointer-events: none;
-  }
-  .quest-pill {
-    background: rgba(255, 255, 255, 0.92); border: 3px solid #ff9ebb;
-    padding: 10px 22px; border-radius: 30px; font-size: 16px; font-weight: bold;
-    color: #5d2e73; box-shadow: 0 6px 15px rgba(255, 158, 187, 0.3);
-  }
-  .coins-pill {
-    background: rgba(255, 255, 255, 0.92); border: 3px solid #ffd166;
-    padding: 10px 22px; border-radius: 30px; font-size: 16px; font-weight: bold;
-    color: #c47c00; box-shadow: 0 6px 15px rgba(255, 209, 102, 0.3);
+  #game-app {
+    width: 95vw; max-width: 880px; height: 92vh; max-height: 560px;
+    background: linear-gradient(135deg, #fff5f8 0%, #f1e9ff 100%);
+    border-radius: 28px; border: 5px solid #ffcad4; box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
   }
 
-  /* Roblox 風格對話與教學框 */
-  #dialog-box {
-    position: absolute; bottom: 25px; left: 5%; right: 5%;
-    background: rgba(255, 255, 255, 0.95);
-    border: 4px solid #b392e6; border-radius: 20px;
-    padding: 18px 24px; box-shadow: 0 10px 30px rgba(89, 45, 133, 0.25);
-    display: flex; gap: 20px; align-items: center;
-    cursor: pointer; transition: transform 0.1s ease;
+  /* 頂部導航與盲盒獎勵條 */
+  .header-bar {
+    padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.8); backdrop-filter: blur(8px);
   }
-  #dialog-box:active { transform: scale(0.99); }
-  .npc-avatar {
-    width: 75px; height: 75px; border-radius: 50%;
-    background: #ffccd9; border: 3px solid #ff758c;
-    display: flex; justify-content: center; align-items: center;
-    font-size: 38px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
-  .dialog-content { flex: 1; }
-  .npc-name { font-size: 17px; font-weight: 800; color: #794bb0; margin-bottom: 6px; }
-  .dialog-text { font-size: 17px; color: #442152; line-height: 1.45; font-weight: 600; }
-  .next-indicator {
-    font-size: 12px; color: #a481c7; font-weight: bold;
-    text-align: right; margin-top: 4px; animation: bounce 1s infinite alternate;
+  .shop-title { font-size: 18px; font-weight: 800; color: #723c70; display: flex; align-items: center; gap: 8px; }
+  .dressup-btn {
+    background: linear-gradient(135deg, #ff758f, #ff4d6d); color: white;
+    border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold;
+    font-size: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(255,77,109,0.3);
   }
 
-  /* 互動提問視窗 */
-  #quiz-modal {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 85%; max-width: 600px; background: rgba(255, 255, 255, 0.98);
-    border: 4px solid #ff85a2; border-radius: 24px;
-    padding: 24px; box-shadow: 0 15px 40px rgba(255, 133, 162, 0.35);
-    display: none; flex-direction: column; align-items: center;
-    text-align: center;
+  /* 顧客點餐區 */
+  .customer-bench {
+    background: #fff; margin: 10px 16px; border-radius: 20px; padding: 12px 18px;
+    display: flex; align-items: center; gap: 14px; border: 2px solid #fbc4ab;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
   }
-  .quiz-title { font-size: 20px; font-weight: bold; color: #6a2c70; margin-bottom: 12px; }
-  .quiz-question { font-size: 18px; color: #333; margin-bottom: 20px; line-height: 1.4; }
-  .quiz-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
-  .option-card {
-    background: linear-gradient(135deg, #f7e8ff 0%, #ffe3ed 100%);
-    border: 2px solid #caa1f0; border-radius: 16px;
-    padding: 14px 10px; cursor: pointer; transition: all 0.2s;
-    display: flex; justify-content: center; align-items: center; min-height: 70px;
+  .customer-avatar { font-size: 40px; animation: bounce 1.2s infinite alternate; }
+  .order-bubble {
+    flex: 1; background: #fff0f3; padding: 8px 14px; border-radius: 14px;
+    font-size: 15px; font-weight: bold; color: #590d22;
   }
-  .option-card:hover { transform: translateY(-3px); border-color: #ff6b8b; }
-  .option-card:active { transform: scale(0.95); }
+
+  /* 互動工作台 */
+  .kitchen-stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px; position: relative;
+  }
+  .tray-container { display: flex; gap: 20px; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .cake-plate {
+    width: 140px; height: 140px; border-radius: 50%; background: #ffffff;
+    border: 4px dashed #ffb3c1; position: relative; display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  }
+  .box-pack {
+    width: 130px; height: 130px; border-radius: 22px; background: #ffe5ec;
+    border: 3px solid #ff758f; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; font-weight: bold; color: #a4133c; font-size: 14px;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .box-pack.filled { background: linear-gradient(135deg, #ffd166, #ffb703); color: #fff; transform: scale(1.05); }
+
+  /* 蛋糕切片視覺化 SVG 容器 */
+  .cake-svg { width: 100%; height: 100%; transform: rotate(-90deg); border-radius: 50%; }
+
+  /* 底部 ASMR 控制工具箱 */
+  .tools-shelf {
+    background: rgba(255,255,255,0.9); padding: 12px 18px; border-top: 2px solid #fcd5ce;
+    display: flex; justify-content: center; gap: 12px;
+  }
+  .magic-btn {
+    border: none; padding: 12px 22px; border-radius: 25px; font-size: 15px; font-weight: bold;
+    cursor: pointer; transition: all 0.15s; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .magic-btn:active { transform: scale(0.95); }
+  .btn-cut { background: linear-gradient(135deg, #b5179e, #7209b7); color: white; }
+  .btn-pack { background: linear-gradient(135deg, #4895ef, #4361ee); color: white; }
+  .btn-serve { background: linear-gradient(135deg, #ff4d6d, #ff758f); color: white; }
+
+  /* 換裝衣櫥彈窗 (Dress to Impress 核心) */
+  #wardrobe-modal {
+    position: absolute; inset: 0; background: rgba(30, 15, 45, 0.8);
+    display: none; justify-content: center; align-items: center; z-index: 100;
+  }
+  .wardrobe-card {
+    width: 85%; max-width: 440px; background: #fff; border-radius: 24px;
+    padding: 22px; text-align: center; border: 4px solid #f72585; position: relative;
+  }
+  .doll-preview { font-size: 70px; margin: 15px 0; }
+  .items-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+  .item-chip {
+    padding: 8px; border-radius: 12px; background: #f8f9fa; border: 2px solid #dee2e6;
+    font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .item-chip.active { border-color: #f72585; background: #ffe3ec; color: #c9184a; }
 
   @keyframes bounce {
     from { transform: translateY(0); }
-    to { transform: translateY(4px); }
+    to { transform: translateY(-5px); }
   }
 </style>
 </head>
 <body>
 
-<div id="game-container">
-  <div class="hud-top">
-    <div class="quest-pill">📜 當前任務：淨化草莓聖殿門扉</div>
-    <div class="coins-pill" id="gem-count">💎 魔法星石: 0</div>
+<div id="game-app">
+  <div class="header-bar">
+    <div class="shop-title">🍰 魔法甜心千層店 <span>⭐ 評價 5.0</span></div>
+    <button class="dressup-btn" id="open-wardrobe">🎀 開啟換裝衣櫥</button>
   </div>
 
-  <canvas id="gameCanvas" width="960" height="540"></canvas>
-
-  <div id="dialog-box">
-    <div class="npc-avatar">🐰</div>
-    <div class="dialog-content">
-      <div class="npc-name">分母精靈・兔兔</div>
-      <div class="dialog-text" id="npc-text">載入中...</div>
-      <div class="next-indicator">點擊對話框繼續 ▶</div>
+  <div class="customer-bench">
+    <div class="customer-avatar" id="npc-face">🐱</div>
+    <div class="order-bubble" id="order-desc">
+      「喵～我想要 <b>7/4 磅</b> 草莓千層蛋糕！幫我切好裝盒喔！」
     </div>
   </div>
 
-  <div id="quiz-modal">
-    <div class="quiz-title">✨ 守護者試煉提問門 ✨</div>
-    <div class="quiz-question" id="quiz-q-text">請選出答案：</div>
-    <div class="quiz-options" id="quiz-options-container"></div>
+  <div class="kitchen-stage">
+    <div class="tray-container">
+      <!-- 完整盒裝 (整數部分) -->
+      <div class="box-pack" id="whole-box">
+        <span style="font-size: 32px;" id="box-icon">📦</span>
+        <span id="box-text">空盒 (0/4)</span>
+      </div>
+
+      <!-- 散件切盤 (真分數部分) -->
+      <div class="cake-plate" id="slice-plate">
+        <svg class="cake-svg" viewBox="0 0 100 100" id="cake-slices"></svg>
+      </div>
+    </div>
+
+    <div style="font-weight: 800; color: #723c70; font-size: 18px;" id="status-hint">
+      目前砧板：7 片 1/4 蛋糕（假分數 7/4）
+    </div>
+  </div>
+
+  <div class="tools-shelf">
+    <button class="magic-btn btn-pack" id="btn-auto-pack">📦 裝入完整禮盒 (4片合體)</button>
+    <button class="magic-btn btn-serve" id="btn-submit">💖 呈上甜品給客人！</button>
+  </div>
+
+  <!-- 換裝衣櫥彈窗 -->
+  <div id="wardrobe-modal">
+    <div class="wardrobe-card">
+      <h2 style="color: #7209b7;">✨ 艾莉絲的星光衣櫥 ✨</h2>
+      <div class="doll-preview" id="doll-display">👧🎀</div>
+      <p style="font-size: 14px; color: #6c757d;">成功製作分數甜品可隨機獲得新飾物！</p>
+      <div class="items-grid">
+        <div class="item-chip active" onclick="changeOutfit('🎀 洛麗塔髮帶')">🎀 洛麗塔</div>
+        <div class="item-chip" onclick="changeOutfit('🐱 萌萌粉貓耳')">🐱 萌貓耳</div>
+        <div class="item-chip" onclick="changeOutfit('👑 珍珠小皇冠')">👑 小皇冠</div>
+      </div>
+      <button class="magic-btn btn-cut" style="margin-top: 18px; width: 100%;" id="close-wardrobe">完成換裝</button>
+    </div>
   </div>
 </div>
 
 <script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-// Web Audio API 簡易合成音效（完全毋需外部音源檔案）
+// Web Audio API 萌系音效生成
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-
-function playSound(type) {
+let aCtx = null;
+function playFx(tone) {
   try {
-    if (!audioCtx) audioCtx = new AudioCtx();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    const now = audioCtx.currentTime;
-    if (type === 'blip') {
-      osc.frequency.setValueAtTime(520, now);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
-      osc.start(now); osc.stop(now + 0.06);
-    } else if (type === 'correct') {
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.1);
-      osc.frequency.setValueAtTime(783.99, now + 0.2);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-      osc.start(now); osc.stop(now + 0.35);
-    } else if (type === 'wrong') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.setValueAtTime(180, now + 0.1);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now); osc.stop(now + 0.25);
+    if (!aCtx) aCtx = new AudioCtx();
+    const osc = aCtx.createOscillator();
+    const g = aCtx.createGain();
+    osc.connect(g); g.connect(aCtx.destination);
+    const t = aCtx.currentTime;
+    if (tone === 'pack') {
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.15);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.linearRampToValueAtTime(0.01, t + 0.15);
+      osc.start(t); osc.stop(t + 0.15);
+    } else if (tone === 'win') {
+      osc.frequency.setValueAtTime(523, t);
+      osc.frequency.setValueAtTime(659, t + 0.1);
+      osc.frequency.setValueAtTime(783, t + 0.2);
+      osc.frequency.setValueAtTime(1046, t + 0.3);
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.linearRampToValueAtTime(0.01, t + 0.45);
+      osc.start(t); osc.stop(t + 0.45);
     }
   } catch(e) {}
 }
 
-// 劇情對話與教學進程數據
-const storyline = [
-  {
-    speaker: '分母精靈・兔兔',
-    text: '艾莉絲！前面就是被封印的甜品王國大門！只有掌握「分數魔法」的魔法使才能開啟它！',
-    visual: 'idle'
-  },
-  {
-    speaker: '分母精靈・兔兔',
-    text: '看到這裏有 7 片草莓派嗎？每 4 片可以裝滿一整個精美禮盒！因此我們寫作「假分數 7/4」！',
-    visual: 'show_slices'
-  },
-  {
-    speaker: '分母精靈・兔兔',
-    text: '仔細看！我們把其中 4 片拼成「1 個完整蛋糕」，還剩下「3 片（即 3/4 個）」。',
-    visual: 'group_slices'
-  },
-  {
-    speaker: '分母精靈・兔兔',
-    text: '這就是「帶分數」的秘密！現在，解開大門試煉的提問鎖吧！',
-    visual: 'open_quiz'
-  }
-];
+let isPacked = false;
 
-let currentStep = 0;
-let gems = 0;
-let particles = [];
+// 繪製散裝切片（真分數 3/4）
+function renderPlateSlices(pieces, totalDeno) {
+  const svg = document.getElementById('cake-slices');
+  svg.innerHTML = '';
+  const anglePerSlice = 360 / totalDeno;
 
-function renderFractionsOnCanvas(x, y, n, d, whole = null, size = 18) {
-  ctx.save();
-  ctx.font = `bold ${size}px sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#5d2e73';
-  let offX = 0;
-  if (whole !== null) {
-    ctx.fillText(whole, x - 22, y);
-    offX = 12;
-  }
-  ctx.fillText(n, x + offX, y - size * 0.65);
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#5d2e73';
-  ctx.beginPath();
-  ctx.moveTo(x + offX - 14, y); ctx.lineTo(x + offX + 14, y);
-  ctx.stroke();
-  ctx.fillText(d, x + offX, y + size * 0.65);
-  ctx.restore();
-}
-
-function updateDialog() {
-  if (currentStep < storyline.length) {
-    const step = storyline[currentStep];
-    document.getElementById('npc-text').innerText = step.text;
-    playSound('blip');
-
-    if (step.visual === 'open_quiz') {
-      setTimeout(showQuiz, 600);
-    }
+  for (let i = 0; i < pieces; i++) {
+    const startAngle = i * anglePerSlice;
+    const endAngle = (i + 1) * anglePerSlice;
+    const path = createSlicePath(50, 50, 42, startAngle, endAngle);
+    const sliceEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    sliceEl.setAttribute('d', path);
+    sliceEl.setAttribute('fill', '#ff758f');
+    sliceEl.setAttribute('stroke', '#ffffff');
+    sliceEl.setAttribute('stroke-width', '2');
+    svg.appendChild(sliceEl);
   }
 }
 
-document.getElementById('dialog-box').addEventListener('click', () => {
-  if (currentStep < storyline.length - 1) {
-    currentStep++;
-    updateDialog();
+function createSlicePath(cx, cy, r, startA, endA) {
+  const rad = Math.PI / 180;
+  const x1 = cx + r * Math.cos(startA * rad);
+  const y1 = cy + r * Math.sin(startA * rad);
+  const x2 = cx + r * Math.cos(endA * rad);
+  const y2 = cy + r * Math.sin(endA * rad);
+  const largeArc = (endA - startA) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+}
+
+// 初始渲染假分數狀態：滿盒加散件
+renderPlateSlices(3, 4);
+
+// 核心操作：一鍵將 4 片打包成「1 個完整蛋糕盒」
+document.getElementById('btn-auto-pack').addEventListener('click', () => {
+  if (!isPacked) {
+    playFx('pack');
+    isPacked = true;
+    const box = document.getElementById('whole-box');
+    box.classList.add('filled');
+    document.getElementById('box-icon').innerText = '🎁';
+    document.getElementById('box-text').innerText = '1 個完整大禮盒！';
+    document.getElementById('status-hint').innerHTML = '✨ 完美打包：<b>1 個整盒</b> 加上 <b>3/4 盒散裝</b>（帶分數 1 又 3/4）！';
   }
 });
 
-function showQuiz() {
-  const modal = document.getElementById('quiz-modal');
-  const qText = document.getElementById('quiz-q-text');
-  const optionsBox = document.getElementById('quiz-options-container');
-
-  qText.innerHTML = '大門封印符文是 <b>7/4</b>，請把它轉化為正確的「帶分數」來解鎖：';
-  optionsBox.innerHTML = '';
-
-  const options = [
-    { text: '1 又 3/4', correct: true },
-    { text: '2 又 1/4', correct: false },
-    { text: '1 又 1/2', correct: false }
-  ];
-
-  options.forEach(opt => {
-    const btn = document.createElement('div');
-    btn.className = 'option-card';
-    btn.innerHTML = `<span style="font-size: 18px; font-weight: bold; color: #5d2e73;">${opt.text}</span>`;
-    btn.addEventListener('click', () => handleAnswer(opt.correct));
-    optionsBox.appendChild(btn);
-  });
-
-  modal.style.display = 'flex';
-}
-
-function handleAnswer(isCorrect) {
-  const modal = document.getElementById('quiz-modal');
-  if (isCorrect) {
-    playSound('correct');
-    modal.style.display = 'none';
-    document.getElementById('npc-text').innerText = '太厲害了！大門成功解鎖，我們獲得了 100 顆魔法星石！';
-    gems += 100;
-    document.getElementById('gem-count').innerText = `💎 魔法星石: ${gems}`;
-
-    // 噴發彩花粒子
-    for (let i = 0; i < 40; i++) {
-      particles.push({
-        x: canvas.width / 2, y: canvas.height / 2,
-        vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
-        size: Math.random() * 8 + 3, color: ['#ff85a2', '#ffd166', '#a288e3'][Math.floor(Math.random()*3)],
-        alpha: 1
-      });
-    }
+// 呈上甜品與驗證
+document.getElementById('btn-submit').addEventListener('click', () => {
+  if (isPacked) {
+    playFx('win');
+    document.getElementById('npc-face').innerText = '😻';
+    document.getElementById('order-desc').innerHTML = '「喵嗚！太好吃了！<b>7/4 果然等於 1 又 3/4</b>！送你一顆【星光扭蛋】！」';
+    setTimeout(() => {
+      document.getElementById('wardrobe-modal').style.display = 'flex';
+    }, 800);
   } else {
-    playSound('wrong');
-    alert('答案不太對喔！想想看：7 裡面有幾個 4 呢？還剩下幾分之幾？再試一次！');
+    alert('貓咪抗議：「散落的 7 片太難拿了喵！請先用按鈕把 4 片組合成 1 個完整禮盒喵！」');
   }
+});
+
+// 換裝衣櫥互動
+document.getElementById('open-wardrobe').addEventListener('click', () => {
+  document.getElementById('wardrobe-modal').style.display = 'flex';
+});
+document.getElementById('close-wardrobe').addEventListener('click', () => {
+  document.getElementById('wardrobe-modal').style.display = 'none';
+});
+
+function changeOutfit(name) {
+  playFx('pack');
+  if (name.includes('貓耳')) document.getElementById('doll-display').innerText = '👧🐱';
+  else if (name.includes('皇冠')) document.getElementById('doll-display').innerText = '👧👑';
+  else document.getElementById('doll-display').innerText = '👧🎀';
 }
-
-function render() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // 繪製背景草地與神殿大門
-  ctx.fillStyle = '#ffdeeb';
-  ctx.fillRect(0, 420, canvas.width, 120);
-
-  // 繪製精靈守護門
-  ctx.fillStyle = '#e8d7ff';
-  ctx.strokeStyle = '#bfa1f2';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.roundRect(400, 180, 160, 240, [80, 80, 0, 0]);
-  ctx.fill(); ctx.stroke();
-
-  // 門上的假分數符文
-  renderFractionsOnCanvas(480, 280, 7, 4, null, 26);
-
-  // 角色：艾莉絲 (左側小女孩)
-  ctx.fillStyle = '#ff758c';
-  ctx.beginPath(); ctx.arc(220, 360, 24, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#a18cd1';
-  ctx.fillRect(205, 384, 30, 40);
-
-  // 角色：分母兔兔 (右側 NPC 精靈)
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(320, 370, 20, 0, Math.PI * 2); ctx.fill();
-  // 兔耳
-  ctx.fillStyle = '#ffccd9';
-  ctx.beginPath(); ctx.ellipse(314, 342, 5, 14, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(326, 342, 5, 14, 0, 0, Math.PI * 2); ctx.fill();
-
-  // 視覺化蛋糕圖解示範
-  if (currentStep === 1 || currentStep === 2) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.strokeStyle = '#ff9ebb';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(140, 60, 680, 100, 16);
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#6a2c70';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('【直觀教學圖解】 4 塊 = 1 個完整蛋糕，現在有 7 塊：', 160, 90);
-
-    // 繪製蛋糕等分圓盤
-    // 第一個完整蛋糕 (4/4 = 1)
-    ctx.fillStyle = '#ff85a2';
-    ctx.beginPath(); ctx.arc(580, 110, 32, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('1個完整', 555, 115);
-
-    // 第二個剩餘蛋糕 (3/4)
-    ctx.fillStyle = '#ff85a2';
-    ctx.beginPath(); ctx.moveTo(680, 110);
-    ctx.arc(680, 110, 32, 0, Math.PI * 1.5);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#5d2e73';
-    ctx.fillText('剩餘 3/4', 655, 115);
-    ctx.restore();
-  }
-
-  // 渲染粒子
-  particles.forEach((p, index) => {
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = p.alpha;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
-    p.x += p.vx; p.y += p.vy; p.alpha -= 0.02;
-    if (p.alpha <= 0) particles.splice(index, 1);
-  });
-  ctx.globalAlpha = 1.0;
-
-  requestAnimationFrame(render);
-}
-
-updateDialog();
-render();
 </script>
 </body>
 </html>
