@@ -3,74 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>魔法甜心：分數守護者 (RWD Prototype)</title>
+<title>魔法甜心：分數守護者 Roblox Style</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body {
-    background: #2b1b3d;
+    background: #1e1233;
     font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
     display: flex; justify-content: center; align-items: center;
     min-height: 100vh; overflow: hidden; touch-action: none;
   }
-  #game-wrapper {
+  #game-container {
     position: relative; width: 100vw; height: 56.25vw;
     max-height: 100vh; max-width: 177.78vh;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    background: linear-gradient(135deg, #ffeef4 0%, #e2d4f0 100%);
-    overflow: hidden; border-radius: 12px;
+    background: linear-gradient(180deg, #b8e2f2 0%, #ffeaf1 100%);
+    overflow: hidden; border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
   }
   canvas { width: 100%; height: 100%; display: block; }
-  .touch-controls {
-    position: absolute; bottom: 15px; left: 0; right: 0;
-    display: flex; justify-content: space-between; padding: 0 20px;
-    pointer-events: none;
+  
+  /* Roblox 風格頂部 HUD */
+  .hud-top {
+    position: absolute; top: 16px; left: 20px; right: 20px;
+    display: flex; justify-content: space-between; pointer-events: none;
   }
-  .btn-group { display: flex; gap: 12px; pointer-events: auto; }
-  .game-btn {
-    width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fff;
-    background: linear-gradient(145deg, #ff7eb3, #ff758c);
-    color: white; font-size: 16px; font-weight: bold;
-    box-shadow: 0 4px 10px rgba(255,117,140,0.4);
+  .quest-pill {
+    background: rgba(255, 255, 255, 0.92); border: 3px solid #ff9ebb;
+    padding: 10px 22px; border-radius: 30px; font-size: 16px; font-weight: bold;
+    color: #5d2e73; box-shadow: 0 6px 15px rgba(255, 158, 187, 0.3);
+  }
+  .coins-pill {
+    background: rgba(255, 255, 255, 0.92); border: 3px solid #ffd166;
+    padding: 10px 22px; border-radius: 30px; font-size: 16px; font-weight: bold;
+    color: #c47c00; box-shadow: 0 6px 15px rgba(255, 209, 102, 0.3);
+  }
+
+  /* Roblox 風格對話與教學框 */
+  #dialog-box {
+    position: absolute; bottom: 25px; left: 5%; right: 5%;
+    background: rgba(255, 255, 255, 0.95);
+    border: 4px solid #b392e6; border-radius: 20px;
+    padding: 18px 24px; box-shadow: 0 10px 30px rgba(89, 45, 133, 0.25);
+    display: flex; gap: 20px; align-items: center;
+    cursor: pointer; transition: transform 0.1s ease;
+  }
+  #dialog-box:active { transform: scale(0.99); }
+  .npc-avatar {
+    width: 75px; height: 75px; border-radius: 50%;
+    background: #ffccd9; border: 3px solid #ff758c;
     display: flex; justify-content: center; align-items: center;
-    cursor: pointer; active { transform: scale(0.92); }
+    font-size: 38px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
   }
-  .spell-btn {
-    width: auto; min-width: 80px; padding: 0 15px; border-radius: 30px;
-    background: linear-gradient(145deg, #a18cd1, #fbc2eb);
-    font-size: 18px;
+  .dialog-content { flex: 1; }
+  .npc-name { font-size: 17px; font-weight: 800; color: #794bb0; margin-bottom: 6px; }
+  .dialog-text { font-size: 17px; color: #442152; line-height: 1.45; font-weight: 600; }
+  .next-indicator {
+    font-size: 12px; color: #a481c7; font-weight: bold;
+    text-align: right; margin-top: 4px; animation: bounce 1s infinite alternate;
   }
-  #hud {
-    position: absolute; top: 15px; left: 20px; right: 20px;
-    display: flex; justify-content: space-between; align-items: center;
-    pointer-events: none;
+
+  /* 互動提問視窗 */
+  #quiz-modal {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 85%; max-width: 600px; background: rgba(255, 255, 255, 0.98);
+    border: 4px solid #ff85a2; border-radius: 24px;
+    padding: 24px; box-shadow: 0 15px 40px rgba(255, 133, 162, 0.35);
+    display: none; flex-direction: column; align-items: center;
+    text-align: center;
   }
-  .status-box {
-    background: rgba(255,255,255,0.85); backdrop-filter: blur(5px);
-    padding: 8px 18px; border-radius: 20px; border: 2px solid #ffb6c1;
-    font-size: 16px; font-weight: bold; color: #6a397a;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  .quiz-title { font-size: 20px; font-weight: bold; color: #6a2c70; margin-bottom: 12px; }
+  .quiz-question { font-size: 18px; color: #333; margin-bottom: 20px; line-height: 1.4; }
+  .quiz-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+  .option-card {
+    background: linear-gradient(135deg, #f7e8ff 0%, #ffe3ed 100%);
+    border: 2px solid #caa1f0; border-radius: 16px;
+    padding: 14px 10px; cursor: pointer; transition: all 0.2s;
+    display: flex; justify-content: center; align-items: center; min-height: 70px;
+  }
+  .option-card:hover { transform: translateY(-3px); border-color: #ff6b8b; }
+  .option-card:active { transform: scale(0.95); }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(4px); }
   }
 </style>
 </head>
 <body>
 
-<div id="game-wrapper">
-  <div id="hud">
-    <div class="status-box">💖 艾莉絲 LV.4 (分數魔法使)</div>
-    <div class="status-box" id="score-box">⭐ 淨化積分: 0</div>
+<div id="game-container">
+  <div class="hud-top">
+    <div class="quest-pill">📜 當前任務：淨化草莓聖殿門扉</div>
+    <div class="coins-pill" id="gem-count">💎 魔法星石: 0</div>
   </div>
 
   <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-  <div class="touch-controls">
-    <div class="btn-group">
-      <div class="game-btn" id="btn-left">◀</div>
-      <div class="game-btn" id="btn-right">▶</div>
+  <div id="dialog-box">
+    <div class="npc-avatar">🐰</div>
+    <div class="dialog-content">
+      <div class="npc-name">分母精靈・兔兔</div>
+      <div class="dialog-text" id="npc-text">載入中...</div>
+      <div class="next-indicator">點擊對話框繼續 ▶</div>
     </div>
-    <div class="btn-group">
-      <div class="game-btn spell-btn" id="btn-spell-1">化為帶分數</div>
-      <div class="game-btn spell-btn" id="btn-spell-2">等值通分</div>
-    </div>
+  </div>
+
+  <div id="quiz-modal">
+    <div class="quiz-title">✨ 守護者試煉提問門 ✨</div>
+    <div class="quiz-question" id="quiz-q-text">請選出答案：</div>
+    <div class="quiz-options" id="quiz-options-container"></div>
   </div>
 </div>
 
@@ -78,154 +118,236 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-let score = 0;
-let player = { x: 150, y: 380, width: 50, height: 70, vx: 0, speed: 5 };
-let monster = {
-  x: 700, y: 350, width: 80, height: 80,
-  shieldFraction: { n: 7, d: 4 }, // 假分數 7/4
-  state: 'shielded', // 'shielded' or 'purified'
-  hint: '當前護盾：7/4 (按法術換成帶分數破防！)'
-};
+// Web Audio API 簡易合成音效（完全毋需外部音源檔案）
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
 
+function playSound(type) {
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === 'blip') {
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === 'correct') {
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(180, now + 0.1);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    }
+  } catch(e) {}
+}
+
+// 劇情對話與教學進程數據
+const storyline = [
+  {
+    speaker: '分母精靈・兔兔',
+    text: '艾莉絲！前面就是被封印的甜品王國大門！只有掌握「分數魔法」的魔法使才能開啟它！',
+    visual: 'idle'
+  },
+  {
+    speaker: '分母精靈・兔兔',
+    text: '看到這裏有 7 片草莓派嗎？每 4 片可以裝滿一整個精美禮盒！因此我們寫作「假分數 7/4」！',
+    visual: 'show_slices'
+  },
+  {
+    speaker: '分母精靈・兔兔',
+    text: '仔細看！我們把其中 4 片拼成「1 個完整蛋糕」，還剩下「3 片（即 3/4 個）」。',
+    visual: 'group_slices'
+  },
+  {
+    speaker: '分母精靈・兔兔',
+    text: '這就是「帶分數」的秘密！現在，解開大門試煉的提問鎖吧！',
+    visual: 'open_quiz'
+  }
+];
+
+let currentStep = 0;
+let gems = 0;
 let particles = [];
 
-function drawFraction(x, y, num, den, whole = null, size = 20) {
+function renderFractionsOnCanvas(x, y, n, d, whole = null, size = 18) {
   ctx.save();
   ctx.font = `bold ${size}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#6a397a';
-
-  let offset = 0;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#5d2e73';
+  let offX = 0;
   if (whole !== null) {
-    ctx.fillText(whole, x - 25, y);
-    offset = 12;
+    ctx.fillText(whole, x - 22, y);
+    offX = 12;
   }
-  ctx.fillText(num, x + offset, y - size * 0.65);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#6a397a';
+  ctx.fillText(n, x + offX, y - size * 0.65);
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#5d2e73';
   ctx.beginPath();
-  ctx.moveTo(x + offset - 15, y);
-  ctx.lineTo(x + offset + 15, y);
+  ctx.moveTo(x + offX - 14, y); ctx.lineTo(x + offX + 14, y);
   ctx.stroke();
-  ctx.fillText(den, x + offset, y + size * 0.65);
+  ctx.fillText(d, x + offX, y + size * 0.65);
   ctx.restore();
 }
 
-function update() {
-  player.x += player.vx;
-  if (player.x < 50) player.x = 50;
-  if (player.x > 860) player.x = 860;
+function updateDialog() {
+  if (currentStep < storyline.length) {
+    const step = storyline[currentStep];
+    document.getElementById('npc-text').innerText = step.text;
+    playSound('blip');
 
-  particles.forEach((p, index) => {
-    p.x += p.vx; p.y += p.vy; p.alpha -= 0.02;
-    if (p.alpha <= 0) particles.splice(index, 1);
+    if (step.visual === 'open_quiz') {
+      setTimeout(showQuiz, 600);
+    }
+  }
+}
+
+document.getElementById('dialog-box').addEventListener('click', () => {
+  if (currentStep < storyline.length - 1) {
+    currentStep++;
+    updateDialog();
+  }
+});
+
+function showQuiz() {
+  const modal = document.getElementById('quiz-modal');
+  const qText = document.getElementById('quiz-q-text');
+  const optionsBox = document.getElementById('quiz-options-container');
+
+  qText.innerHTML = '大門封印符文是 <b>7/4</b>，請把它轉化為正確的「帶分數」來解鎖：';
+  optionsBox.innerHTML = '';
+
+  const options = [
+    { text: '1 又 3/4', correct: true },
+    { text: '2 又 1/4', correct: false },
+    { text: '1 又 1/2', correct: false }
+  ];
+
+  options.forEach(opt => {
+    const btn = document.createElement('div');
+    btn.className = 'option-card';
+    btn.innerHTML = `<span style="font-size: 18px; font-weight: bold; color: #5d2e73;">${opt.text}</span>`;
+    btn.addEventListener('click', () => handleAnswer(opt.correct));
+    optionsBox.appendChild(btn);
   });
+
+  modal.style.display = 'flex';
+}
+
+function handleAnswer(isCorrect) {
+  const modal = document.getElementById('quiz-modal');
+  if (isCorrect) {
+    playSound('correct');
+    modal.style.display = 'none';
+    document.getElementById('npc-text').innerText = '太厲害了！大門成功解鎖，我們獲得了 100 顆魔法星石！';
+    gems += 100;
+    document.getElementById('gem-count').innerText = `💎 魔法星石: ${gems}`;
+
+    // 噴發彩花粒子
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: canvas.width / 2, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
+        size: Math.random() * 8 + 3, color: ['#ff85a2', '#ffd166', '#a288e3'][Math.floor(Math.random()*3)],
+        alpha: 1
+      });
+    }
+  } else {
+    playSound('wrong');
+    alert('答案不太對喔！想想看：7 裡面有幾個 4 呢？還剩下幾分之幾？再試一次！');
+  }
 }
 
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 地面繪製
+  // 繪製背景草地與神殿大門
   ctx.fillStyle = '#ffdeeb';
-  ctx.fillRect(0, 440, canvas.width, 100);
-  ctx.fillStyle = '#ffc5de';
-  ctx.fillRect(0, 440, canvas.width, 8);
+  ctx.fillRect(0, 420, canvas.width, 120);
 
-  // 繪製主角 (艾莉絲)
-  ctx.fillStyle = '#ff82a9';
+  // 繪製精靈守護門
+  ctx.fillStyle = '#e8d7ff';
+  ctx.strokeStyle = '#bfa1f2';
+  ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.arc(player.x + 25, player.y + 15, 20, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#a288e3';
-  ctx.fillRect(player.x + 10, player.y + 35, 30, 35);
+  ctx.roundRect(400, 180, 160, 240, [80, 80, 0, 0]);
+  ctx.fill(); ctx.stroke();
 
-  // 繪製魔物與分數護盾
-  if (monster.state === 'shielded') {
-    // 護盾光環
-    ctx.strokeStyle = 'rgba(162, 136, 227, 0.8)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(monster.x + 40, monster.y + 40, 60, 0, Math.PI * 2);
-    ctx.stroke();
+  // 門上的假分數符文
+  renderFractionsOnCanvas(480, 280, 7, 4, null, 26);
 
-    // 魔物本體 (甜品果凍怪)
-    ctx.fillStyle = '#c7b3f5';
-    ctx.beginPath();
-    ctx.arc(monster.x + 40, monster.y + 40, 35, 0, Math.PI * 2);
-    ctx.fill();
+  // 角色：艾莉絲 (左側小女孩)
+  ctx.fillStyle = '#ff758c';
+  ctx.beginPath(); ctx.arc(220, 360, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#a18cd1';
+  ctx.fillRect(205, 384, 30, 40);
 
-    // 護盾假分數 7/4
-    drawFraction(monster.x + 40, monster.y - 45, monster.shieldFraction.n, monster.shieldFraction.d);
-  } else {
-    // 已淨化形態
-    ctx.fillStyle = '#ffd166';
+  // 角色：分母兔兔 (右側 NPC 精靈)
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(320, 370, 20, 0, Math.PI * 2); ctx.fill();
+  // 兔耳
+  ctx.fillStyle = '#ffccd9';
+  ctx.beginPath(); ctx.ellipse(314, 342, 5, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(326, 342, 5, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 視覺化蛋糕圖解示範
+  if (currentStep === 1 || currentStep === 2) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeStyle = '#ff9ebb';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(monster.x + 40, monster.y + 40, 30, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#6a397a';
+    ctx.roundRect(140, 60, 680, 100, 16);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#6a2c70';
     ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('淨化完成!', monster.x + 10, monster.y - 20);
+    ctx.fillText('【直觀教學圖解】 4 塊 = 1 個完整蛋糕，現在有 7 塊：', 160, 90);
+
+    // 繪製蛋糕等分圓盤
+    // 第一個完整蛋糕 (4/4 = 1)
+    ctx.fillStyle = '#ff85a2';
+    ctx.beginPath(); ctx.arc(580, 110, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('1個完整', 555, 115);
+
+    // 第二個剩餘蛋糕 (3/4)
+    ctx.fillStyle = '#ff85a2';
+    ctx.beginPath(); ctx.moveTo(680, 110);
+    ctx.arc(680, 110, 32, 0, Math.PI * 1.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5d2e73';
+    ctx.fillText('剩餘 3/4', 655, 115);
+    ctx.restore();
   }
 
-  // 提示說明
-  ctx.fillStyle = '#6a397a';
-  ctx.font = '16px sans-serif';
-  ctx.fillText(monster.hint, 280, 100);
-
-  // 渲染法術粒子
-  particles.forEach(p => {
-    ctx.fillStyle = `rgba(255, 117, 140, ${p.alpha})`;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+  // 渲染粒子
+  particles.forEach((p, index) => {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+    p.x += p.vx; p.y += p.vy; p.alpha -= 0.02;
+    if (p.alpha <= 0) particles.splice(index, 1);
   });
+  ctx.globalAlpha = 1.0;
+
+  requestAnimationFrame(render);
 }
 
-function castPurify() {
-  if (monster.state === 'shielded') {
-    // 將 7/4 化為帶分數 1 又 3/4
-    monster.state = 'purified';
-    monster.hint = '破盾成功！7/4 成功轉化為 1 又 3/4，魔物被淨化！';
-    score += 100;
-    document.getElementById('score-box').innerText = `⭐ 淨化積分: ${score}`;
-
-    // 觸發粉彩粒子特效
-    for (let i = 0; i < 30; i++) {
-      particles.push({
-        x: monster.x + 40, y: monster.y + 40,
-        vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8,
-        size: Math.random() * 6 + 2, alpha: 1
-      });
-    }
-  }
-}
-
-// 鍵盤與觸控事件監聽
-window.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a') player.vx = -player.speed;
-  if (e.key === 'ArrowRight' || e.key === 'd') player.vx = player.speed;
-  if (e.key === ' ' || e.key === 'j') castPurify();
-});
-window.addEventListener('keyup', e => {
-  if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(e.key)) player.vx = 0;
-});
-
-// 移動端觸控綁定
-const bindBtn = (id, onDown, onUp) => {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); });
-  el.addEventListener('touchend', e => { e.preventDefault(); onUp(); });
-  el.addEventListener('mousedown', onDown);
-  el.addEventListener('mouseup', onUp);
-};
-
-bindBtn('btn-left', () => player.vx = -player.speed, () => player.vx = 0);
-bindBtn('btn-right', () => player.vx = player.speed, () => player.vx = 0);
-document.getElementById('btn-spell-1').addEventListener('click', castPurify);
-
-function loop() { update(); render(); requestAnimationFrame(loop); }
-loop();
+updateDialog();
+render();
 </script>
 </body>
 </html>
