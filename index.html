@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>分數探險隊 - 小四數學冒險之旅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2B7A78;
+      --primary-light: #3AAFA9;
+      --accent: #FFB703;
+      --accent-deep: #FB8500;
+      --bg: #F4F9F9;
+      --card-bg: #FFFFFF;
+      --text: #17252A;
+      --text-muted: #5C6E74;
+      --success: #2A9D4E;
+      --error: #E63946;
+      --pie-fill: #3AAFA9;
+      --pie-fill2: #FFB703;
+      --border-radius: 20px;
+      --shadow: 0 8px 24px rgba(43, 122, 120, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: rgba(0,0,0,0);
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* iPad Safari top-left safe area clearance */
+    .top-bar-safe {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px;
+      min-height: 48px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFF;
+      padding: 8px 18px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+      border: 2px solid #FFE8A3;
+    }
+
+    .sound-btn {
+      background: #FFF;
+      border: 2px solid #D1E5E4;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: transform 0.1s;
+    }
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+      position: relative;
+      border: 2px solid #E1EFEF;
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    p {
+      line-height: 1.6;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    /* Fraction display */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-weight: 800;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      line-height: 1.1;
+      margin: 0 4px;
+    }
+    .frac-top {
+      border-bottom: 2.5px solid currentColor;
+      padding: 1px 4px;
+      font-size: 1.2em;
+    }
+    .frac-bottom {
+      padding: 1px 4px;
+      font-size: 1.2em;
+    }
+    .mixed-wrap {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.25em;
+    }
+    .mixed-whole {
+      margin-right: 4px;
+      font-size: 1.2em;
+      color: var(--accent-deep);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .btn {
+      background: var(--primary-light);
+      color: #FFF;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 28px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(58, 175, 169, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      min-height: 58px;
+    }
+    .btn:hover {
+      background: #329f99;
+    }
+    .btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(58, 175, 169, 0.35);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #523600;
+      box-shadow: 0 6px 16px rgba(255, 183, 3, 0.4);
+    }
+    .btn-accent:hover {
+      background: #f0ac00;
+    }
+    .btn-outline {
+      background: #FFF;
+      border: 2.5px solid #D5E7E7;
+      color: var(--text);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+    .btn-outline:hover {
+      background: #F4FBFA;
+      border-color: var(--primary-light);
+    }
+    .btn-outline.selected {
+      border-color: var(--primary-light);
+      background: #EAF8F7;
+      color: var(--primary);
+    }
+
+    /* Visualizer Area */
+    .visual-board {
+      background: #F8FCFC;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 16px 0;
+      border: 1.5px dashed #CBE4E3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+    .visual-pies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: center;
+    }
+    .visual-strip-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      max-width: 620px;
+    }
+    .strip-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .strip-label {
+      width: 100px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .strip-outer {
+      flex: 1;
+      height: 46px;
+      background: #E6EFEF;
+      border-radius: 10px;
+      display: flex;
+      overflow: hidden;
+      border: 2.5px solid #8FAFAF;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .strip-part {
+      flex: 1;
+      border-right: 2px solid #FFF;
+      background: #DFECEB;
+      transition: background 0.3s ease;
+    }
+    .strip-part:last-child {
+      border-right: none;
+    }
+    .strip-part.filled {
+      background: var(--pie-fill);
+    }
+    .strip-part.filled-alt {
+      background: var(--accent);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 18px;
+      border-radius: 14px;
+      padding: 16px 20px;
+      animation: popIn 0.25s ease-out;
+      border-left: 6px solid transparent;
+      display: none;
+    }
+    .feedback-box.correct {
+      display: block !important;
+      background: #EBF8E7;
+      border-color: var(--success);
+      color: #1B4D08;
+    }
+    .feedback-box.wrong {
+      display: block !important;
+      background: #FFF1F0;
+      border-color: var(--error);
+      color: #6C151D;
+    }
+    .feedback-box h4 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Step guide interactive list */
+    .steps-container {
+      background: #FAF8ED;
+      border: 2px solid #F5E8BE;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .step-tag {
+      background: var(--accent-deep);
+      color: #FFF;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .step-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .option-btn {
+      padding: 16px 12px;
+      background: #FFF;
+      border: 3px solid #D1E5E4;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 72px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .option-btn:hover {
+      background: #F4FBFA;
+      border-color: var(--primary-light);
+    }
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #EAF8F7;
+    }
+    .option-btn.is-correct {
+      border-color: var(--success);
+      background: #EBF8E7;
+      color: #1B4D08;
+    }
+    .option-btn.is-wrong {
+      border-color: var(--error);
+      background: #FFF1F0;
+      color: #6C151D;
+    }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .prog-dot {
+      flex: 1;
+      height: 10px;
+      background: #E0EAE9;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .prog-dot.active {
+      background: var(--primary-light);
+    }
+    .prog-dot.done {
+      background: var(--accent);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .star-anim {
+      display: inline-block;
+      animation: floatStar 1.8s infinite ease-in-out;
+    }
+
+    /* Utilities */
+    .hidden {
+      display: none !important;
+    }
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .summary-card {
+      background: #F4FAFA;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 12px 0;
+      border: 1px solid #D5EBEA;
+    }
+    .summary-card dt {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .summary-card dd {
+      margin-left: 0;
+      color: #3B5357;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iPad Safe Space & Header -->
+  <div class="top-bar-safe">
+    <button type="button" id="soundToggleBtn" class="sound-btn" title="切換音效">🔊</button>
+    <div class="stars-badge" title="獲得的星星">
+      <span class="star-anim">⭐</span>
+      <span id="starCounter">0</span> 顆星
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- START SCREEN -->
+    <div id="screenStart" class="card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span style="font-size: 4rem;">⛵🗺️</span>
+        <h1>分數探險隊</h1>
+        <p style="color: var(--primary-light); font-weight: 700; font-size: 1.25rem;">
+          香港小四數學互動探索
+        </p>
+      </div>
+
+      <div style="background: #F0F7F7; border-radius: 16px; padding: 20px; margin-bottom: 24px; border: 1.5px solid #D8EAEA;">
+        <h3 style="margin-bottom: 12px; color: var(--primary); font-size: 1.2rem;">🧭 探險任務目標：</h3>
+        <ul style="padding-left: 24px; line-height: 1.9; font-size: 1.08rem; color: #234044;">
+          <li><b>第一關：</b>辨認真分數與假分數（透過圓形餅圖觀察滿一個整體的分數）。</li>
+          <li><b>第二關：</b>假分數與帶分數互換（觀察分子分母，分拆整數與剩餘部分）。</li>
+          <li><b>第三關：</b>同分母與異分母大小比較（藉等分條直觀比較）。</li>
+          <li><b>第四關：</b>分數通分後比較（尋找公分母擴分，變身同分母再比大小）。</li>
+        </ul>
+      </div>
+
+      <div style="text-align: center;">
+        <p style="margin-bottom: 20px; color: var(--text-muted);">
+          觸控點選大按鈕即可操作，答錯了也不用怕，隨時有解題提示可以再試一次！
+        </p>
+        <button type="button" id="startQuestBtn" class="btn btn-accent" style="width: 100%; max-width: 320px;">
+          揚帆起航！進入探險 ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- QUEST PLAY SCREEN -->
+    <div id="screenQuest" class="card hidden">
+      <!-- Level Progress Bar -->
+      <div class="progress-bar-wrap" id="progBar">
+        <div class="prog-dot active"></div>
+        <div class="prog-dot"></div>
+        <div class="prog-dot"></div>
+        <div class="prog-dot"></div>
+      </div>
+
+      <!-- Level Title & Question Context -->
+      <h2 id="questTitle">第一關：辨認真分數與假分數</h2>
+      <p id="questPrompt" style="margin-bottom: 12px; font-weight: 600; font-size: 1.2rem;"></p>
+
+      <!-- Visual Area (SVG Pies / Bars) -->
+      <div class="visual-board" id="visualBoard"></div>
+
+      <!-- Guided Thinking / Mid-step area -->
+      <div id="guideArea" class="steps-container hidden"></div>
+
+      <!-- Options / Answer Area -->
+      <div id="optionsArea" class="options-grid"></div>
+
+      <!-- Immediate Explanation & Feedback Box -->
+      <div id="feedbackBox" class="feedback-box">
+        <h4 id="feedbackTitle"></h4>
+        <p id="feedbackText" style="margin-bottom: 8px;"></p>
+        <div id="feedbackWhy" style="font-size: 1.05rem; line-height: 1.5;"></div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="action-row">
+        <button type="button" id="retryBtn" class="btn btn-outline hidden">再試一次 🔄</button>
+        <button type="button" id="nextBtn" class="btn btn-accent hidden">下一題 ➔</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY SCREEN -->
+    <div id="screenSummary" class="card hidden" style="text-align: center;">
+      <span style="font-size: 4.5rem;" class="star-anim">🏆</span>
+      <h1>太棒了！探險成功完成！</h1>
+      <p style="font-size: 1.25rem; margin-bottom: 20px;">
+        你一共收穫了 <b id="finalStars" style="color: var(--accent-deep); font-size: 1.6rem;">0</b> 顆探險之星！
+      </p>
+
+      <div style="text-align: left; margin-bottom: 24px;">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">🌟 這次冒險你學會了：</h3>
+        <dl class="summary-card">
+          <dt>1. 真分數與假分數</dt>
+          <dd>真分數分子小於分母，值小於1；假分數分子大於或等於分母，值大於或等於1（至少填滿一整個圓）。</dd>
+        </dl>
+        <dl class="summary-card">
+          <dt>2. 假分數與帶分數互換</dt>
+          <dd>帶分數由整數與真分數組成。把假分數的分子除以分母：商是整數部分，餘數就是新分子。</dd>
+        </dl>
+        <dl class="summary-card">
+          <dt>3. 分數的大小比較</dt>
+          <dd>同分母分數，分子越大分數越大；也可以透過條形圖看佔有長度。</dd>
+        </dl>
+        <dl class="summary-card">
+          <dt>4. 通分母技巧</dt>
+          <dd>分母不同時，利用公倍數通分，讓分母相同後，就能輕鬆比較大小！</dd>
+        </dl>
+      </div>
+
+      <button type="button" id="restartGameBtn" class="btn btn-accent" style="min-width: 260px;">
+        再次探險 🔄
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Sound Synth Engine (Web Audio API) ---
+    const Sound = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playPop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.08);
+        } catch(e) {}
+      },
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now + idx * 0.07);
+            gain.gain.linearRampToValueAtTime(0.25, now + idx * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.22);
+          });
+        } catch(e) {}
+      },
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [280, 220].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.15, now + idx * 0.12);
+            gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.12 + 0.15);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.15);
+          });
+        } catch(e) {}
+      }
+    };
+
+    // --- Helper SVG Draw Functions ---
+    const Visuals = {
+      createPies(num, den) {
+        const fullPies = Math.ceil(num / den);
+        let remNum = num;
+        let html = '<div class="visual-pies">';
+
+        for (let p = 0; p < fullPies; p++) {
+          const filledInThisPie = Math.min(den, remNum);
+          remNum -= filledInThisPie;
+
+          html += `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <svg width="120" height="120" viewBox="-1.1 -1.1 2.2 2.2" style="transform: rotate(-90deg); filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.08));">
+                <circle cx="0" cy="0" r="1" fill="#EAEFEF" stroke="#3AAFA9" stroke-width="0.04" />
+                ${Visuals.getPieSlices(den, filledInThisPie)}
+              </svg>
+              <span style="font-weight:700; color:#5C6E74; font-size:1rem;">
+                ${filledInThisPie === den ? '滿整整 1 個' : `佔了 ${filledInThisPie}/${den}`}
+              </span>
+            </div>
+          `;
+        }
+        html += '</div>';
+        return html;
+      },
+
+      getPieSlices(den, filled) {
+        let slices = '';
+        for (let i = 0; i < den; i++) {
+          const startAngle = (i * 2 * Math.PI) / den;
+          const endAngle = ((i + 1) * 2 * Math.PI) / den;
+          const x1 = Math.cos(startAngle);
+          const y1 = Math.sin(startAngle);
+          const x2 = Math.cos(endAngle);
+          const y2 = Math.sin(endAngle);
+          const isFilled = i < filled;
+          const fillColor = isFilled ? '#3AAFA9' : 'transparent';
+          
+          if (den === 1) {
+            slices += `<circle cx="0" cy="0" r="1" fill="${fillColor}" />`;
+          } else {
+            const largeArc = (endAngle - startAngle > Math.PI) ? 1 : 0;
+            const pathData = `M 0 0 L ${x1} ${y1} A 1 1 0 ${largeArc} 1 ${x2} ${y2} Z`;
+            slices += `<path d="${pathData}" fill="${fillColor}" stroke="#FFF" stroke-width="0.04" />`;
+          }
+        }
+        return slices;
+      },
+
+      createBars(f1, f2, optLabel2 = null) {
+        const renderStrip = (num, den, colorClass) => {
+          let parts = '';
+          for (let i = 0; i < den; i++) {
+            parts += `<div class="strip-part ${i < num ? colorClass : ''}"></div>`;
+          }
+          return `<div class="strip-outer">${parts}</div>`;
+        };
+
+        return `
+          <div class="visual-strip-group">
+            <div class="strip-row">
+              <div class="strip-label">${Game.renderFrac(f1.n, f1.d)}</div>
+              ${renderStrip(f1.n, f1.d, 'filled')}
+            </div>
+            <div class="strip-row">
+              <div class="strip-label">${optLabel2 || Game.renderFrac(f2.n, f2.d)}</div>
+              ${renderStrip(f2.n, f2.d, 'filled-alt')}
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // --- Game Logic and Levels Data ---
+    const Game = {
+      stars: 0,
+      currentStage: 0,
+
+      stages: [
+        {
+          id: 1,
+          name: "第一關：辨認真分數與假分數",
+          prompt: "請觀察下方的餅圖，並判斷分數 <span class='frac'><span class='frac-top'>5</span><span class='frac-bottom'>4</span></span> 是哪一種分數？",
+          renderVisual: () => Visuals.createPies(5, 4),
+          guide: {
+            question: "先觀察：分子（5）與分母（4）的大小關係如何？是否超過了 1 個完整單位？",
+            options: [
+              { text: "分子小於分母（未滿 1 個）", correct: false, reason: "分子 5 明顯比分母 4 大，圖上已經塗滿 1 個完整的圓，並多出 1 片。" },
+              { text: "分子大於分母（大於 1 個整體）", correct: true, reason: "很棒的觀察！5 比 4 大，代表填滿了一整份（4/4）還有多（1/4）。" }
+            ]
+          },
+          options: [
+            { id: "proper", label: "真分數", correct: false },
+            { id: "improper", label: "假分數", correct: true }
+          ],
+          why: "<b>思考原理：</b>假分數的分子大於或等於分母。因為 5 > 4，它的數值大於 1（如圖示已填滿一個整圓且還有多），所以是<b>假分數</b>。"
+        },
+        {
+          id: 2,
+          name: "第二關：假分數和帶分數互換",
+          prompt: "將假分數 <span class='frac'><span class='frac-top'>7</span><span class='frac-bottom'>3</span></span> 化成帶分數。它是多少呢？",
+          renderVisual: () => Visuals.createPies(7, 3),
+          guide: {
+            question: "提示步驟：7 個三分之一，可以湊成幾個『整數 1』（3/3）？還剩下多少？",
+            options: [
+              { text: "7 ÷ 3 = 1 餘 4", correct: false, reason: "餘數 4 比分母 3 大，還可以再湊出 1 個整數喔！請再算算。" },
+              { text: "7 ÷ 3 = 2 餘 1", correct: true, reason: "答對了！7 裡面有 2 個 3，還餘 1 個三分之一。" }
+            ]
+          },
+          options: [
+            { id: "A", html: '<span class="mixed-wrap"><span class="mixed-whole">1</span><span class="frac"><span class="frac-top">4</span><span class="frac-bottom">3</span></span></span>', correct: false },
+            { id: "B", html: '<span class="mixed-wrap"><span class="mixed-whole">2</span><span class="frac"><span class="frac-top">1</span><span class="frac-bottom">3</span></span></span>', correct: true },
+            { id: "C", html: '<span class="mixed-wrap"><span class="mixed-whole">3</span><span class="frac"><span class="frac-top">1</span><span class="frac-bottom">3</span></span></span>', correct: false }
+          ],
+          why: "<b>換算步驟：</b> 7 ÷ 3 = 2（商是整數部分）餘 1（餘數是分子）。分母保持為 3，因此等於 <b>2又三分之一</b>。"
+        },
+        {
+          id: 3,
+          name: "第三關：比較分數大小",
+          prompt: "比較這兩個分數的大小：哪一個比較大？<br><span class='frac'><span class='frac-top'>3</span><span class='frac-bottom'>4</span></span> 與 <span class='frac'><span class='frac-top'>5</span><span class='frac-bottom'>8</span></span>",
+          renderVisual: () => Visuals.createBars({n:3, d:4}, {n:5, d:8}),
+          guide: {
+            question: "觀察兩條長度：如果把 3/4 的分母擴分為 8（分子分母同時 × 2），它會變成幾分之幾？",
+            options: [
+              { text: "變成 6/8", correct: true, reason: "完全正確！3/4 等於 6/8，現在兩者分母都是 8 了。" },
+              { text: "變成 5/8", correct: false, reason: "分子 3 × 2 = 6 喔，所以應該是 6/8。" }
+            ]
+          },
+          options: [
+            { id: "f1", html: '<span class="frac"><span class="frac-top">3</span><span class="frac-bottom">4</span></span> 比較大', correct: true },
+            { id: "eq", html: '兩者一樣大', correct: false },
+            { id: "f2", html: '<span class="frac"><span class="frac-top">5</span><span class="frac-bottom'>8</span></span> 比較大', correct: false }
+          ],
+          why: "<b>比較原因：</b>把 3/4 通分：分子和分母同乘 2 得 6/8。因為 6/8 > 5/8，從圖形條看也是 3/4 佔據的長度更長，因此 <b>3/4 比較大</b>。"
+        },
+        {
+          id: 4,
+          name: "第四關：把兩個分數通分後比較",
+          prompt: "探險終極任務：請為 <span class='frac'><span class='frac-top'>1</span><span class='frac-bottom'>2</span></span> 和 <span class='frac'><span class='frac-top'>2</span><span class='frac-bottom'>3</span></span> 進行通分並比出大小！",
+          renderVisual: () => Visuals.createBars({n:1, d:2}, {n:2, d:3}),
+          guide: {
+            question: "第一步：尋找分母 2 和 3 的最小公倍數，作為它們的共通分母：",
+            options: [
+              { text: "共同分母是 5", correct: false, reason: "5 不是 2 和 3 的公倍數喔！試著想想 2 和 3 的乘積。" },
+              { text: "共同分母是 6", correct: true, reason: "答對了！2 × 3 = 6，公倍數是 6。" }
+            ]
+          },
+          options: [
+            { id: "optA", html: '通分後為 3/6 < 4/6，所以 <span class="frac"><span class="frac-top">2</span><span class="frac-bottom">3</span></span> 較大', correct: true },
+            { id: "optB", html: '通分後為 4/6 < 3/6，所以 <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">2</span></span> 較大', correct: false },
+            { id: "optC", html: '兩者通分後相等', correct: false }
+          ],
+          why: "<b>思考步驟：</b><br>1. 找出公分母 6；<br>2. 1/2 擴分為 3/6（上下乘3）；<br>3. 2/3 擴分為 4/6（上下乘2）；<br>4. 3/6 < 4/6，所以 <b>2/3 較大</b>！"
+        }
+      ],
+
+      renderFrac(n, d) {
+        return `<span class="frac"><span class="frac-top">${n}</span><span class="frac-bottom">${d}</span></span>`;
+      },
+
+      init() {
+        // Direct event listener bindings with safety
+        const startBtn = document.getElementById('startQuestBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartGameBtn');
+        const soundBtn = document.getElementById('soundToggleBtn');
+
+        if (startBtn) startBtn.addEventListener('click', () => { Sound.playPop(); Game.startQuest(); });
+        if (retryBtn) retryBtn.addEventListener('click', () => { Sound.playPop(); Game.retryCurrent(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { Sound.playPop(); Game.nextQuest(); });
+        if (restartBtn) restartBtn.addEventListener('click', () => { Sound.playPop(); Game.restartGame(); });
+        if (soundBtn) {
+          soundBtn.addEventListener('click', () => {
+            Sound.muted = !Sound.muted;
+            soundBtn.textContent = Sound.muted ? '🔇' : '🔊';
+          });
+        }
+      },
+
+      startQuest() {
+        document.getElementById('screenStart').classList.add('hidden');
+        document.getElementById('screenSummary').classList.add('hidden');
+        document.getElementById('screenQuest').classList.remove('hidden');
+        this.currentStage = 0;
+        this.loadStage(0);
+      },
+
+      updateStars(delta) {
+        this.stars += delta;
+        document.getElementById('starCounter').textContent = this.stars;
+      },
+
+      loadStage(index) {
+        const stage = this.stages[index];
+
+        // Progress dots
+        const dots = document.querySelectorAll('.prog-dot');
+        dots.forEach((dot, i) => {
+          dot.className = 'prog-dot';
+          if (i < index) dot.classList.add('done');
+          if (i === index) dot.classList.add('active');
+        });
+
+        // Setup texts & visuals
+        document.getElementById('questTitle').innerText = stage.name;
+        document.getElementById('questPrompt').innerHTML = stage.prompt;
+        document.getElementById('visualBoard').innerHTML = stage.renderVisual();
+
+        // Setup guidance intermediate step
+        const guideArea = document.getElementById('guideArea');
+        if (stage.guide) {
+          guideArea.classList.remove('hidden');
+          guideArea.innerHTML = `
+            <span class="step-tag">💡 解難思考引導</span>
+            <div style="font-weight:700; margin-bottom:8px; font-size:1.1rem;">${stage.guide.question}</div>
+            <div class="step-choices" id="guideChoices"></div>
+            <div id="guideFeedback" style="margin-top:10px; font-size:1.05rem; font-weight:600; display:none;"></div>
+          `;
+          
+          const guideContainer = document.getElementById('guideChoices');
+          stage.guide.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline';
+            btn.style.fontSize = '1rem';
+            btn.style.padding = '10px 14px';
+            btn.style.minHeight = '48px';
+            btn.textContent = opt.text;
+            btn.addEventListener('click', () => {
+              Sound.playPop();
+              Game.handleGuideChoice(i, btn);
+            });
+            guideContainer.appendChild(btn);
+          });
+        } else {
+          guideArea.classList.add('hidden');
+          guideArea.innerHTML = '';
+        }
+
+        // Setup answer options
+        const optsArea = document.getElementById('optionsArea');
+        optsArea.innerHTML = '';
+        stage.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.id = `opt-btn-${i}`;
+          btn.innerHTML = opt.html || opt.label;
+          btn.addEventListener('click', () => {
+            Game.handleMainChoice(i);
+          });
+          optsArea.appendChild(btn);
+        });
+
+        // Reset feedback & controls
+        const fbBox = document.getElementById('feedbackBox');
+        fbBox.className = 'feedback-box';
+        fbBox.style.display = 'none';
+        document.getElementById('retryBtn').classList.add('hidden');
+        document.getElementById('nextBtn').classList.add('hidden');
+      },
+
+      handleGuideChoice(optIdx, btnElement) {
+        const stage = this.stages[this.currentStage];
+        const opt = stage.guide.options[optIdx];
+        const gFb = document.getElementById('guideFeedback');
+
+        const guideButtons = document.querySelectorAll('#guideChoices button');
+        guideButtons.forEach(b => b.classList.remove('selected'));
+        if (btnElement) btnElement.classList.add('selected');
+        
+        gFb.style.display = 'block';
+        if (opt.correct) {
+          gFb.style.color = 'var(--success)';
+          gFb.innerHTML = `✔️ ${opt.reason}`;
+        } else {
+          gFb.style.color = 'var(--error)';
+          gFb.innerHTML = `💡 提示：${opt.reason}`;
+        }
+      },
+
+      handleMainChoice(optIdx) {
+        const stage = this.stages[this.currentStage];
+        const chosen = stage.options[optIdx];
+        const fbBox = document.getElementById('feedbackBox');
+        const fbTitle = document.getElementById('feedbackTitle');
+        const fbText = document.getElementById('feedbackText');
+        const fbWhy = document.getElementById('feedbackWhy');
+        const retryBtn = document.getElementById('retryBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        const allOptionBtns = document.querySelectorAll('.option-btn');
+        allOptionBtns.forEach((b, i) => {
+          b.classList.remove('selected', 'is-correct', 'is-wrong');
+          if (i === optIdx) {
+            b.classList.add('selected');
+            b.classList.add(chosen.correct ? 'is-correct' : 'is-wrong');
+          }
+        });
+
+        fbBox.style.display = 'block';
+
+        if (chosen.correct) {
+          Sound.playCorrect();
+          fbBox.className = 'feedback-box correct';
+          fbTitle.innerHTML = '🎉 太棒了！回答正確！';
+          fbText.innerHTML = '你掌握了解題的關鍵技巧。';
+          fbWhy.innerHTML = stage.why;
+          retryBtn.classList.add('hidden');
+          nextBtn.classList.remove('hidden');
+
+          if (!stage.cleared) {
+            stage.cleared = true;
+            this.updateStars(1);
+          }
+        } else {
+          Sound.playWrong();
+          fbBox.className = 'feedback-box wrong';
+          fbTitle.innerHTML = '再想一想，你離答案很接近了！';
+          fbText.innerHTML = '請回頭看看上方的思考引導與圖形條示：';
+          fbWhy.innerHTML = stage.why;
+          retryBtn.classList.remove('hidden');
+          nextBtn.classList.add('hidden');
+        }
+      },
+
+      retryCurrent() {
+        document.querySelectorAll('.option-btn').forEach(b => {
+          b.classList.remove('selected', 'is-correct', 'is-wrong');
+        });
+        const fbBox = document.getElementById('feedbackBox');
+        fbBox.className = 'feedback-box';
+        fbBox.style.display = 'none';
+        document.getElementById('retryBtn').classList.add('hidden');
+      },
+
+      nextQuest() {
+        if (this.currentStage < this.stages.length - 1) {
+          this.currentStage++;
+          this.loadStage(this.currentStage);
+        } else {
+          this.showSummary();
+        }
+      },
+
+      showSummary() {
+        document.getElementById('screenQuest').classList.add('hidden');
+        document.getElementById('screenSummary').classList.remove('hidden');
+        document.getElementById('finalStars').innerText = this.stars;
+      },
+
+      restartGame() {
+        this.stages.forEach(s => s.cleared = false);
+        this.stars = 0;
+        document.getElementById('starCounter').textContent = '0';
+        this.startQuest();
+      }
+    };
+
+    // Fail-safe initialization for DOM loaded state
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => Game.init());
+    } else {
+      Game.init();
+    }
+  </script>
+</body>
+</html>
